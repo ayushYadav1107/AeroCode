@@ -156,9 +156,9 @@ Data access goes through server actions, never direct client queries:
 |---|---|
 | [`features/playground/actions`](../features/playground/actions/index.ts) | Playgrounds: create, list, delete, duplicate, save files, import from repo |
 | [`features/ai-chat/actions`](../features/ai-chat/actions/index.ts) | Chat history |
-| [`features/auth/actions`](../features/auth/actions/index.ts) | `currentUser()` and account lookups |
+| [`features/auth/actions`](../features/auth/actions/index.ts) | `currentUser()` |
 
-Every action resolves the session itself and scopes queries by `userId`. Ownership is never taken from client input.
+Every action resolves the session itself and scopes queries by `userId`. Ownership is never taken from client input. A write to a playground you do not own throws instead of failing quietly.
 
 ---
 

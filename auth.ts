@@ -3,7 +3,6 @@ import { PrismaAdapter } from "@auth/prisma-adapter"
 
 import authConfig from "./auth.config"
 import { db } from "./lib/db";
-import { getAccountByUserId, getUserById } from "@/features/auth/actions";
 
 
 
@@ -83,13 +82,21 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
             return true;
         },
 
-        async jwt({ token, user, account }) {
+        async jwt({ token }) {
             if (!token.sub) return token;
-            const existingUser = await getUserById(token.sub)
+
+            // A failed lookup keeps the existing token rather than signing the user out
+            const existingUser = await db.user
+                .findUnique({
+                    where: { id: token.sub },
+                    select: { name: true, email: true, role: true },
+                })
+                .catch((error) => {
+                    console.error(error);
+                    return null;
+                });
 
             if (!existingUser) return token;
-
-            const exisitingAccount = await getAccountByUserId(existingUser.id);
 
             token.name = existingUser.name;
             token.email = existingUser.email;
