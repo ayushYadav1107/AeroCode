@@ -143,7 +143,8 @@ async function generateSuggestion(prompt: string): Promise<string> {
     return suggestion
   } catch (error) {
     console.error("AI generation error:", error)
-    return "// AI suggestion unavailable"
+    // Whatever is returned here becomes ghost text that Tab inserts into the file
+    return ""
   }
 }
 

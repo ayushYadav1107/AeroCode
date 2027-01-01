@@ -68,7 +68,7 @@ Inline editor completion.
 }
 ```
 
-**400** on invalid input. AI failures do **not** error — they return `"// AI suggestion unavailable"` so typing is never interrupted.
+**400** on invalid input. AI failures do **not** error — they return an empty suggestion so typing is never interrupted.
 
 ---
 

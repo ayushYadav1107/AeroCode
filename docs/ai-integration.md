@@ -121,7 +121,7 @@ Powers `Ctrl+Space` in the editor.
 
 Before prompting, the route analyses context locally — language, framework, 10 lines either side of the cursor, whether you're inside a function or class, whether you're after a comment, and which incomplete patterns sit before the cursor (`if (`, `=>`, an open brace, and so on). That analysis goes into the prompt so the completion fits where it lands.
 
-The reply is stripped of fences and any `|CURSOR|` marker before being handed to Monaco. If anything fails it returns `// AI suggestion unavailable` rather than throwing, so a dropped request never interrupts typing.
+The reply is stripped of fences and any `|CURSOR|` marker before being handed to Monaco. If anything fails it returns an empty suggestion rather than throwing, so a dropped request never interrupts typing or leaves text to accept.
 
 ### In the editor
 
