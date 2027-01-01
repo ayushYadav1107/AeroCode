@@ -11,6 +11,7 @@ interface PlaygroundData {
 
 interface usePlaygroundReturn {
     playgroundData:PlaygroundData | null;
+    /** The tree as loaded. useFileExplorer owns it from then on. */
     templateData:TemplateFolder | null;
     isLoading:boolean;
     error:string | null;
@@ -73,12 +74,10 @@ export const usePlayground = (id: string): usePlaygroundReturn => {
   const saveTemplateData = useCallback(async (data: TemplateFolder) => {
     try {
       await SaveUpdatedCode(id, data);
-      setTemplateData(data);
-      toast.success("Changes saved successfully");
     } catch (error) {
+      // Next.js redacts server error messages in production, so give callers one to show
       console.error("Error saving template data:", error);
-      toast.error("Failed to save changes");
-      throw error;
+      throw new Error("Could not save your changes. Please try again.");
     }
   }, [id]);
 

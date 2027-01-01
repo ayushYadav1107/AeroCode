@@ -157,7 +157,7 @@ const SectionTitle = ({ children }: { children: React.ReactNode }) => (
 interface PlaygroundWelcomeProps {
   title?: string;
   templateData: TemplateFolder | null;
-  onFileSelect: (file: TemplateFile) => void;
+  onFileSelect: (file: TemplateFile, parentPath: string) => void;
   onNewFile?: () => void;
   onNewFolder?: () => void;
   onOpenExplorer?: () => void;
@@ -259,7 +259,7 @@ const PlaygroundWelcome = ({
                       <li key={`${dir}/${name}`}>
                         <button
                           type="button"
-                          onClick={() => onFileSelect(file)}
+                          onClick={() => onFileSelect(file, dir)}
                           className="group flex w-full items-center gap-2 rounded-sm px-1 py-1 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         >
                           <Icon className={cn("size-4 shrink-0", className)} />

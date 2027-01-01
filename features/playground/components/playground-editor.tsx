@@ -1,9 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import Editor, { type Monaco } from "@monaco-editor/react";
-import { TemplateFile } from "../types";
-import { findFilePath } from "../libs";
-import { useFileExplorer } from "../hooks/useFileExplorer";
+import type { OpenFile } from "../types";
 import {
   configureMonaco,
   defaultEditorOptions,
@@ -17,7 +15,7 @@ import {
 } from "@/features/dashboard/hooks/useEditorSettings";
 
 interface PlaygroundEditorProps {
-  activeFile: TemplateFile | undefined;
+  activeFile: OpenFile | undefined;
   content: string;
   onContentChange: (value: string) => void;
   suggestion: string | null;
@@ -568,8 +566,6 @@ const PlaygroundEditor = ({
     };
   }, []);
 
-  const templateData = useFileExplorer((state) => state.templateData);
-
   const fontSize = useEditorSettings((state) => state.fontSize);
   const tabSize = useEditorSettings((state) => state.tabSize);
   const wordWrap = useEditorSettings((state) => state.wordWrap);
@@ -595,18 +591,7 @@ const PlaygroundEditor = ({
   // the editor language. Without a path every model is "inmemory://model/N", which has
   // no extension and falls back to JavaScript - so .tsx files report "Type annotations
   // can only be used in TypeScript files". Giving each file a real path fixes that.
-  const modelPath = useMemo(() => {
-    if (!activeFile) return undefined;
-
-    const extensionSuffix = activeFile.fileExtension
-      ? `.${activeFile.fileExtension}`
-      : "";
-    const filePath =
-      (templateData && findFilePath(activeFile, templateData)) ||
-      `${activeFile.filename}${extensionSuffix}`;
-
-    return `file:///${filePath.replace(/^\/+/, "")}`;
-  }, [activeFile, templateData]);
+  const modelPath = activeFile && `file:///${activeFile.id}`;
 
   return (
     <div className="h-full w-full relative overflow-hidden">

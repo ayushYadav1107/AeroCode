@@ -1,5 +1,6 @@
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -59,17 +60,27 @@ import {
 } from "@/components/ui/resizable";
 import PlaygroundEditor from "@/features/playground/components/playground-editor";
 import { useWebContainer } from "@/features/webContainers/hooks/useWebContainer";
-import WebContainerPreview from "@/features/webContainers/components/webcontainer-preview";
 import LoadingStep from "@/components/ui/loader";
-import { findFilePath } from "@/features/playground/libs";
+import { fileName } from "@/features/playground/libs";
 import ToggleAI from "@/features/playground/components/toggle-ai";
 import { useAISuggestions } from "@/features/ai/hooks/useAISuggestion";
+
+// xterm reads `self` at import time, which crashes the server render of this page
+const WebContainerPreview = dynamic(
+  () => import("@/features/webContainers/components/webcontainer-preview"),
+  { ssr: false },
+);
 
 const Page = () => {
   const [isPreviewVisible, setIsPreviewVisible] = useState(true);
   const { id } = useParams<{ id: string }>();
-  const { playgroundData, templateData, isLoading, error, saveTemplateData } =
-    usePlayground(id);
+  const {
+    playgroundData,
+    templateData: loadedTemplateData,
+    isLoading,
+    error,
+    saveTemplateData,
+  } = usePlayground(id);
 
   const aiSuggestion = useAISuggestions();
   const {
@@ -77,8 +88,8 @@ const Page = () => {
     closeAllFiles,
     openFile,
     closeFile,
-    editorContent,
     updateFileContent,
+    saveFiles,
     handleAddFile,
     handleAddFolder,
     handleDeleteFile,
@@ -86,10 +97,10 @@ const Page = () => {
     handleRenameFile,
     handleRenameFolder,
     openFiles,
+    templateData,
     setTemplateData,
     setActiveFileId,
     setPlaygroundId,
-    setOpenFiles,
   } = useFileExplorer();
 
   const {
@@ -98,10 +109,12 @@ const Page = () => {
     error: containerError,
     instance,
     writeFileSync,
-    //@ts-ignore
-  } = useWebContainer({ templateData });
+  } = useWebContainer();
 
-  const lastSyncedContent = useRef<Map<string, string>>(new Map());
+  const sync = useMemo(
+    () => ({ instance, saveTemplateData }),
+    [instance, saveTemplateData],
+  );
 
   // Keep the file explorer store in sync with the loaded playground
   useEffect(() => {
@@ -115,228 +128,79 @@ const Page = () => {
   }, []);
 
   useEffect(() => {
-    if (templateData) setTemplateData(templateData);
-  }, [templateData, setTemplateData, openFiles.length]);
+    if (loadedTemplateData) setTemplateData(loadedTemplateData);
+  }, [loadedTemplateData, setTemplateData]);
 
   const { setOpen: setSidebarOpen } = useSidebar();
   const [isNewFileDialogOpen, setIsNewFileDialogOpen] = useState(false);
   const [isNewFolderDialogOpen, setIsNewFolderDialogOpen] = useState(false);
 
-  const wrappedHandleAddFile = useCallback(
-    (newFile: TemplateFile, parentPath: string) => {
-      return handleAddFile(
-        newFile,
-        parentPath,
-        writeFileSync!,
-        instance,
-        saveTemplateData,
-      );
-    },
-    [handleAddFile, writeFileSync, instance, saveTemplateData],
-  );
-
-  const wrappedHandleAddFolder = useCallback(
-    (newFolder: TemplateFolder, parentPath: string) => {
-      return handleAddFolder(newFolder, parentPath, instance, saveTemplateData);
-    },
-    [handleAddFolder, instance, saveTemplateData],
-  );
-
-  const wrappedHandleDeleteFile = useCallback(
-    (file: TemplateFile, parentPath: string) => {
-      return handleDeleteFile(file, parentPath, saveTemplateData);
-    },
-    [handleDeleteFile, saveTemplateData],
-  );
-
-  const wrappedHandleDeleteFolder = useCallback(
-    (folder: TemplateFolder, parentPath: string) => {
-      return handleDeleteFolder(folder, parentPath, saveTemplateData);
-    },
-    [handleDeleteFolder, saveTemplateData],
-  );
-
-  const wrappedHandleRenameFile = useCallback(
-    (
-      file: TemplateFile,
-      newFilename: string,
-      newExtension: string,
-      parentPath: string,
-    ) => {
-      return handleRenameFile(
-        file,
-        newFilename,
-        newExtension,
-        parentPath,
-        saveTemplateData,
-      );
-    },
-    [handleRenameFile, saveTemplateData],
-  );
-
-  const wrappedHandleRenameFolder = useCallback(
-    (folder: TemplateFolder, newFolderName: string, parentPath: string) => {
-      return handleRenameFolder(
-        folder,
-        newFolderName,
-        parentPath,
-        saveTemplateData,
-      );
-    },
-    [handleRenameFolder, saveTemplateData],
-  );
-
   const activeFile = openFiles.find((file) => file.id === activeFileId);
   const hasUnsavedChanges = openFiles.some((file) => file.hasUnsavedChanges);
 
-  const handleCreateFile = useCallback(
-    async (filename: string, extension: string) => {
-      setIsNewFileDialogOpen(false);
-      await handleAddFile(
-        { filename, fileExtension: extension, content: "" },
-        "",
-        writeFileSync,
-        null,
-        saveTemplateData,
-      );
-    },
-    [handleAddFile, writeFileSync, saveTemplateData],
-  );
-
-  const handleCreateFolder = useCallback(
-    async (folderName: string) => {
-      setIsNewFolderDialogOpen(false);
-      await handleAddFolder(
-        { folderName, items: [] },
-        "",
-        null,
-        saveTemplateData,
-      );
-    },
-    [handleAddFolder, saveTemplateData],
-  );
-
-  const handleFileSelect = (file: TemplateFile) => {
-    console.log("HandlePath", file);
-    openFile(file);
+  const handleCreateFile = (filename: string, fileExtension: string) => {
+    setIsNewFileDialogOpen(false);
+    handleAddFile({ filename, fileExtension, content: "" }, "", sync);
   };
 
-  const handleSave = useCallback(
-    async (fileId?: string) => {
-      const targetFileId = fileId || activeFileId;
+  const handleCreateFolder = (folderName: string) => {
+    setIsNewFolderDialogOpen(false);
+    handleAddFolder({ folderName, items: [] }, "", sync);
+  };
 
-      if (!targetFileId) return;
+  // Reads the store at call time so the keyboard listener is not rebound per keystroke
+  const handleSave = useCallback(() => {
+    const { activeFileId } = useFileExplorer.getState();
+    if (activeFileId) saveFiles([activeFileId], sync);
+  }, [saveFiles, sync]);
 
-      const fileToSave = openFiles.find((f) => f.id === targetFileId);
-
-      if (!fileToSave) return;
-
-      const latestTemplateData = useFileExplorer.getState().templateData;
-
-      if (!latestTemplateData) return;
-
-      try {
-        const filePath = findFilePath(fileToSave, latestTemplateData);
-        if (!filePath) {
-          toast.error(
-            `Could not find path for file: ${fileToSave.filename}.${fileToSave.fileExtension}`,
-          );
-          return;
-        }
-
-        const updatedTemplateData = JSON.parse(
-          JSON.stringify(latestTemplateData),
-        );
-        const updateFileContent = (items: any[]): any[] =>
-          items.map((item) => {
-            if ("folderName" in item) {
-              return { ...item, items: updateFileContent(item.items) };
-            } else if (
-              item.filename === fileToSave.filename &&
-              item.fileExtension === fileToSave.fileExtension
-            ) {
-              return { ...item, content: fileToSave.content };
-            }
-            return item;
-          });
-        updatedTemplateData.items = updateFileContent(
-          updatedTemplateData.items,
-        );
-
-        // Sync with WebContainer
-        if (writeFileSync) {
-          await writeFileSync(filePath, fileToSave.content);
-          lastSyncedContent.current.set(fileToSave.id, fileToSave.content);
-          if (instance && instance.fs) {
-            await instance.fs.writeFile(filePath, fileToSave.content);
-          }
-        }
-
-        await saveTemplateData(updatedTemplateData);
-        setTemplateData(updatedTemplateData);
-
-        // Update open files
-        const updatedOpenFiles = openFiles.map((f) =>
-          f.id === targetFileId
-            ? {
-                ...f,
-                content: fileToSave.content,
-                originalContent: fileToSave.content,
-                hasUnsavedChanges: false,
-              }
-            : f,
-        );
-        setOpenFiles(updatedOpenFiles);
-
-        toast.success(
-          `Saved ${fileToSave.filename}.${fileToSave.fileExtension}`,
-        );
-      } catch (error) {
-        console.error("Error saving file:", error);
-        toast.error(
-          `Failed to save ${fileToSave.filename}.${fileToSave.fileExtension}`,
-        );
-        throw error;
-      }
-    },
-    [
-      activeFileId,
-      openFiles,
-      writeFileSync,
-      instance,
-      saveTemplateData,
-      setTemplateData,
-      setOpenFiles,
-    ],
-  );
-
-  const handleSaveAll = async () => {
-    const unsavedFiles = openFiles.filter((f) => f.hasUnsavedChanges);
-
-    if (unsavedFiles.length === 0) {
+  const handleSaveAll = useCallback(() => {
+    const unsaved = useFileExplorer
+      .getState()
+      .openFiles.filter((file) => file.hasUnsavedChanges);
+    if (unsaved.length === 0) {
       toast.info("No unsaved changes");
       return;
     }
+    saveFiles(
+      unsaved.map((file) => file.id),
+      sync,
+    );
+  }, [saveFiles, sync]);
 
-    try {
-      await Promise.all(unsavedFiles.map((f) => handleSave(f.id)));
-      toast.success(`Saved ${unsavedFiles.length} file(s)`);
-    } catch (error) {
-      toast.error("Failed to save some files");
-    }
-  };
-
-  // Add event to save file by click ctrl + s
-  React.useEffect(() => {
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key === "s") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        handleSave();
+        if (e.shiftKey) handleSaveAll();
+        else handleSave();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleSave]);
+  }, [handleSave, handleSaveAll]);
+
+  // Covers reloads and closing the tab; in-app exits go through confirmDiscard
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsavedChanges]);
+
+  const confirmDiscard = (files: typeof openFiles) => {
+    const unsaved = files.filter((file) => file.hasUnsavedChanges);
+    return (
+      unsaved.length === 0 ||
+      window.confirm(
+        `Discard unsaved changes to ${unsaved.map((file) => file.id).join(", ")}?`,
+      )
+    );
+  };
+
+  const handleCloseAll = () => {
+    if (confirmDiscard(openFiles)) closeAllFiles();
+  };
 
   if (error) {
     return (
@@ -383,24 +247,40 @@ const Page = () => {
       <>
         <TemplateFileTree
           data={templateData!}
-          onFileSelect={handleFileSelect}
-          selectedFile={activeFile}
+          onFileSelect={openFile}
+          selectedPath={activeFileId}
           title="File Explorer"
-          onAddFile={wrappedHandleAddFile}
-          onAddFolder={wrappedHandleAddFolder}
-          onDeleteFile={wrappedHandleDeleteFile}
-          onDeleteFolder={wrappedHandleDeleteFolder}
-          onRenameFile={wrappedHandleRenameFile}
-          onRenameFolder={wrappedHandleRenameFolder}
+          onAddFile={(file, parentPath) => handleAddFile(file, parentPath, sync)}
+          onAddFolder={(folder, parentPath) =>
+            handleAddFolder(folder, parentPath, sync)
+          }
+          onDeleteFile={(file, parentPath) =>
+            handleDeleteFile(file, parentPath, sync)
+          }
+          onDeleteFolder={(folder, parentPath) =>
+            handleDeleteFolder(folder, parentPath, sync)
+          }
+          onRenameFile={(file, name, extension, parentPath) =>
+            handleRenameFile(file, name, extension, parentPath, sync)
+          }
+          onRenameFolder={(folder, name, parentPath) =>
+            handleRenameFolder(folder, name, parentPath, sync)
+          }
         />
 
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
             <SidebarTrigger className="-ml-1" />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button size="sm" variant="ghost" asChild>
-                  <Link href="/dashboard" aria-label="Back to dashboard">
+                  <Link
+                    href="/dashboard"
+                    aria-label="Back to dashboard"
+                    onClick={(e) => {
+                      if (!confirmDiscard(openFiles)) e.preventDefault();
+                    }}
+                  >
                     <Home className="size-4" />
                   </Link>
                 </Button>
@@ -427,7 +307,7 @@ const Page = () => {
                     <Button
                       size={"sm"}
                       variant={"outline"}
-                      onClick={() => handleSave()}
+                      onClick={handleSave}
                       disabled={!activeFile || !activeFile.hasUnsavedChanges}
                     >
                       <Save className="size-4" />
@@ -442,7 +322,7 @@ const Page = () => {
                       size={"sm"}
                       variant={"outline"}
                       onClick={handleSaveAll}
-                      disabled={!activeFile || !activeFile.hasUnsavedChanges}
+                      disabled={!hasUnsavedChanges}
                     >
                       <Save className="size-4" /> All
                     </Button>
@@ -458,7 +338,7 @@ const Page = () => {
                   playgroundId={id}
                   activeFile={
                     activeFile && {
-                      name: `${activeFile.filename}.${activeFile.fileExtension}`,
+                      name: fileName(activeFile),
                       content: activeFile.content,
                       language: activeFile.fileExtension,
                     }
@@ -474,9 +354,7 @@ const Page = () => {
                       activeFileId,
                       activeFile.content + sep + code.replace(/\n$/, "") + "\n",
                     );
-                    toast.success(
-                      `Inserted into ${activeFile.filename}.${activeFile.fileExtension}`,
-                    );
+                    toast.success(`Inserted into ${fileName(activeFile)}`);
                   }}
                 />
 
@@ -493,7 +371,7 @@ const Page = () => {
                       {isPreviewVisible ? "Hide" : "Show"} Preview
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={closeAllFiles}>
+                    <DropdownMenuItem onClick={handleCloseAll}>
                       Close All Files
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -520,8 +398,15 @@ const Page = () => {
                           >
                             <div className="flex items-center gap-2">
                               <FileText className="size-3" />
-                              <span>
-                                {file.filename}.{file.fileExtension}
+                              <span title={file.id}>
+                                {/* Show the path only when the name alone is ambiguous */}
+                                {openFiles.some(
+                                  (other) =>
+                                    other !== file &&
+                                    fileName(other) === fileName(file),
+                                )
+                                  ? file.id
+                                  : fileName(file)}
                               </span>
                               {file.hasUnsavedChanges && (
                                 <span className="h-2 w-2 rounded-full bg-orange-500" />
@@ -530,7 +415,7 @@ const Page = () => {
                                 className="ml-2 h-4 w-4 hover:bg-destructive hover:text-destructive-foreground rounded-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  closeFile(file.id);
+                                  if (confirmDiscard([file])) closeFile(file.id);
                                 }}
                               >
                                 <X className="h-3 w-3" />
@@ -544,7 +429,7 @@ const Page = () => {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={closeAllFiles}
+                          onClick={handleCloseAll}
                           className="h-6 px-2 text-xs"
                         >
                           Close All
