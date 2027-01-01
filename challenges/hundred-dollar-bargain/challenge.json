@@ -1,0 +1,18 @@
+{
+  "title": "The $100 bargain",
+  "difficulty": "Easy",
+  "minutes": 5,
+  "summary": "Sorting by price puts expensive headphones above a cheap cable.",
+  "report": "Shoppers who sort by \"cheapest first\" see our $100 headphones above a $9 cable.\n\nIt only happens in some categories. In others the order is perfect. The budget filter on the same page has never been wrong, so the prices themselves look fine.",
+  "hints": [
+    "Compare the failing test with the passing one. What is different about the prices in each list?",
+    "The sort code compares two values with <. Log the type of each value, not just the value.",
+    "Look at what parsePrice returns. How does JavaScript decide whether \"100\" is less than \"9\"?"
+  ],
+  "explanation": "parsePrice returned text, not a number. JavaScript compares two strings character by character, so \"100\" comes before \"9\" because \"1\" comes before \"9\". The budget filter hid the problem: comparing a string with a number converts the string first.",
+  "fix": {
+    "file": "src/money.js",
+    "find": "return text.replace(\"$\", \"\").replaceAll(\",\", \"\");",
+    "replace": "return Number(text.replace(\"$\", \"\").replaceAll(\",\", \"\"));"
+  }
+}

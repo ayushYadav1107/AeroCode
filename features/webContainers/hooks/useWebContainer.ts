@@ -9,7 +9,7 @@ interface UseWebContainerReturn {
     error: string | null;
     instance : WebContainer | null;
     writeFileSync : (path:string, content:string) => Promise<void>;
-    destroy:()=>void;
+    restart:()=>void;
 }
 
 const BOOT_CACHE_KEY = '__aerocode_webcontainer_boot__';
@@ -90,6 +90,7 @@ export const useWebContainer = (): UseWebContainerReturn => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [instance, setInstance] = useState<WebContainer | null>(null);
+    const [restarts, setRestarts] = useState(0);
 
     useEffect(() => {
         let mounted = true;
@@ -128,7 +129,7 @@ export const useWebContainer = (): UseWebContainerReturn => {
             mounted = false;
             clearTimeout(timer);
         }
-    },[])
+    },[restarts])
 
     const writeFileSync = useCallback(async (path: string, content: string): Promise<void> => {
         if(!instance){
@@ -151,17 +152,20 @@ export const useWebContainer = (): UseWebContainerReturn => {
         }
     },[instance]);
 
-    const destroy = useCallback(() => {
+    // Ends every process, including one stuck in a loop that kill() can't stop.
+    const restart = useCallback(() => {
         if(instance){
             instance.teardown();
             bootCache.promise = null;
             setInstance(null);
             setServerUrl(null);
+            setIsLoading(true);
+            setRestarts((count) => count + 1);
         }
     },[instance]);
 
     return {
-        destroy,
+        restart,
         serverUrl,
         error,
         instance,

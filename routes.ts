@@ -6,7 +6,16 @@
 
 export const publicRoutes: string[] = [
     "/", // landing page + the "How to use the editor" guide
+    "/challenges",
 ]
+
+/**
+ * Debugging challenges, open to anyone. They read no user data and run
+ * entirely in the visitor's browser.
+ * @type {string}
+ */
+
+export const challengePrefix: string = "/challenges/"
 
 /**
  * Everything not listed in publicRoutes/authRoutes requires authentication,
