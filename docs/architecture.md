@@ -109,10 +109,31 @@ flowchart TD
     class ApiAuth,AuthRoute,Public,LoggedIn1,LoggedIn2 q
 ```
 
-The model is **deny by default**. Adding a page protects it automatically; making something public means adding it to `publicRoutes` in [`routes.ts`](../routes.ts).
+The model is **deny by default**. Adding a page protects it automatically; making something public means adding it to `publicRoutes` in [`routes.ts`](../routes.ts). The one public section is `/challenges/*` (`challengePrefix` in the same file), which reads no user data.
 
 > [!IMPORTANT]
 > `trustHost: true` is set in [`auth.config.ts`](../auth.config.ts), which both the main NextAuth instance in `auth.ts` and the separate instance built by `middleware.ts` consume. Without it Auth.js rejects requests whose `Host` header it cannot verify, which breaks every deployment that is not localhost — and on the middleware instance it fails *open*. See [Deployment → The gotchas](deployment.md#the-gotchas).
+
+---
+
+## Debugging challenges
+
+`/challenges` is public and stores nothing on the server. Each challenge is a folder in [`challenges/`](../challenges):
+
+```
+challenges/<slug>/
+├── challenge.json   title, bug report, hints, explanation, and the fix
+├── src/             the broken code
+└── test/            one node:test file
+```
+
+[`load.ts`](../features/challenges/libs/load.ts) reads the folder and leaves the fix out of what it sends to the browser. [`run-tests.ts`](../features/challenges/libs/run-tests.ts) writes the files into the WebContainer and runs `node` with a small reporter. The reporter writes results to a file, so nothing the visitor's code prints can be mistaken for a result.
+
+- **The tests always come from the challenge.** They are read-only in the editor and rewritten before each run.
+- **A run that never finishes restarts the container.** `kill()` does not reliably stop a tight loop in a WebContainer, and the loop would keep using a CPU core.
+- **Progress lives in `localStorage`.** Times can therefore be edited, and so can the `?beat=` link. They are for fun, not proof. A public leaderboard would need the server to check solutions.
+
+To add a challenge, create the folder and add its name to `CHALLENGE_SLUGS` in `load.ts`. `npm test` then checks that the bug fails a test, that other tests still pass, and that the fix passes them all.
 
 ---
 
@@ -161,7 +182,7 @@ flowchart LR
     class DB,Mount,Explorer out
 ```
 
-Client-side, [`useFileExplorer`](../features/playground/hooks/useFileExplorer.tsx) (Zustand) owns open tabs, the active file, and unsaved-change flags.
+Client-side, [`useFileExplorer`](../features/playground/hooks/useFileExplorer.ts) (Zustand) owns the file tree, open tabs, the active file, and unsaved-change flags. Files are identified by their path from the project root, never by name alone.
 
 ### Editing and running
 

@@ -32,11 +32,18 @@ const nextConfig: NextConfig = {
   },
   /* config options here */
   reactCompiler: true,
-  // app/api/template/[id]/route.ts reads this directory with a runtime-built
-  // fs path, not a static import, so Vercel's file tracer can't see it and
-  // would otherwise ship the function without the starter templates.
+  experimental: {
+    // A save or GitHub import posts the whole file tree, and the 1 MB default
+    // rejects larger repos. Vercel caps request bodies at 4.5 MB regardless.
+    serverActions: { bodySizeLimit: "4mb" },
+  },
+  // These routes read their directories with a runtime-built fs path, not a
+  // static import, so Vercel's file tracer can't see them and would otherwise
+  // ship the functions without the files.
   outputFileTracingIncludes: {
     "/api/template/[id]": ["./Aerocode-starters/**/*"],
+    "/challenges": ["./challenges/**/*"],
+    "/challenges/[slug]": ["./challenges/**/*"],
   },
 };
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { BookOpen, LayoutGrid } from "lucide-react";
+import { BookOpen, Bug, LayoutGrid } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import UserButton from "../../auth/components/user-button";
 
@@ -49,6 +49,13 @@ export function Header() {
                   {/* Desktop Navigation Links */}
                   <div className="hidden sm:flex items-center gap-2">
                     <Link
+                      href="/challenges"
+                      className="flex items-center gap-1.5 rounded-full border border-transparent bg-zinc-100 px-3.5 py-1.5 text-sm font-semibold text-zinc-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E93F3F]/40 hover:text-[#E93F3F] dark:bg-zinc-800 dark:text-zinc-100 dark:hover:text-[#ff6b6b]"
+                    >
+                      <Bug className="h-4 w-4" />
+                      Challenges
+                    </Link>
+                    <Link
                       href="/dashboard"
                       className="flex items-center gap-1.5 rounded-full border border-transparent bg-zinc-100 px-3.5 py-1.5 text-sm font-semibold text-zinc-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E93F3F]/40 hover:text-[#E93F3F] dark:bg-zinc-800 dark:text-zinc-100 dark:hover:text-[#ff6b6b]"
                     >
@@ -75,6 +82,13 @@ export function Header() {
 
                 {/* Mobile Navigation remains unchanged */}
                 <div className="flex sm:hidden items-center gap-2">
+                  <Link
+                    href="/challenges"
+                    aria-label="Challenges"
+                    className="flex items-center justify-center rounded-full bg-zinc-100 p-2 text-zinc-800 transition-colors dark:bg-zinc-800 dark:text-zinc-100"
+                  >
+                    <Bug className="h-4 w-4" />
+                  </Link>
                   <Link
                     href="/dashboard"
                     aria-label="Playgrounds"
