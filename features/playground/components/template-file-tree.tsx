@@ -77,8 +77,8 @@ type TemplateItem = TemplateFile | TemplateFolder;
 
 interface TemplateFileTreeProps {
   data: TemplateItem;
-  onFileSelect?: (file: TemplateFile) => void;
-  selectedFile?: TemplateFile;
+  onFileSelect?: (file: TemplateFile, parentPath: string) => void;
+  selectedPath?: string | null;
   title?: string;
   onAddFile?: (file: TemplateFile, parentPath: string) => void;
   onAddFolder?: (folder: TemplateFolder, parentPath: string) => void;
@@ -100,7 +100,7 @@ interface TemplateFileTreeProps {
  const TemplateFileTree = ({
   data,
   onFileSelect,
-  selectedFile,
+  selectedPath,
   title = "File Explorer",
   onAddFile,
   onAddFolder,
@@ -176,7 +176,7 @@ interface TemplateFileTreeProps {
                     key={index}
                     item={child}
                     onFileSelect={onFileSelect}
-                    selectedFile={selectedFile}
+                    selectedPath={selectedPath}
                     level={0}
                     path=""
                     onAddFile={onAddFile}
@@ -191,7 +191,7 @@ interface TemplateFileTreeProps {
                 <TemplateNode
                   item={data}
                   onFileSelect={onFileSelect}
-                  selectedFile={selectedFile}
+                  selectedPath={selectedPath}
                   level={0}
                   path=""
                   onAddFile={onAddFile}

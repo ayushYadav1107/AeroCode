@@ -57,6 +57,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { fileName as getFileName, joinPath } from "../libs";
 import { DeleteDialog, NewFileDialog, NewFolderDialog, RenameFileDialog, RenameFolderDialog } from "./template-file-tree";
 
 interface TemplateFile {
@@ -78,8 +79,8 @@ type TemplateItem = TemplateFile | TemplateFolder;
 
 interface TemplateNodeProps {
   item: TemplateItem;
-  onFileSelect?: (file: TemplateFile) => void;
-  selectedFile?: TemplateFile;
+  onFileSelect?: (file: TemplateFile, parentPath: string) => void;
+  selectedPath?: string | null;
   level: number;
   path?: string;
   onAddFile?: (file: TemplateFile, parentPath: string) => void;
@@ -102,7 +103,7 @@ interface TemplateNodeProps {
 const TemplateNode = ({
   item,
   onFileSelect,
-  selectedFile,
+  selectedPath,
   level,
   path = "",
   onAddFile,
@@ -124,12 +125,9 @@ const TemplateNode = ({
 
   if (!isFolder) {
     const file = item as TemplateFile;
-    const fileName = `${file.filename}.${file.fileExtension}`;
+    const fileName = getFileName(file);
 
-    const isSelected =
-      selectedFile &&
-      selectedFile.filename === file.filename &&
-      selectedFile.fileExtension === file.fileExtension;
+    const isSelected = selectedPath === joinPath(path, fileName);
 
     const handleRename = () => {
       setIsRenameDialogOpen(true);
@@ -148,7 +146,7 @@ const TemplateNode = ({
     return (
       <SidebarMenuItem>
         <div className="flex items-center group">
-          <SidebarMenuButton isActive={isSelected} onClick={() => onFileSelect?.(file)} className="flex-1">
+          <SidebarMenuButton isActive={isSelected} onClick={() => onFileSelect?.(file, path)} className="flex-1">
             <File className="h-4 w-4 mr-2 shrink-0" />
             <span>{fileName}</span>
           </SidebarMenuButton>
@@ -310,7 +308,7 @@ const TemplateNode = ({
                   key={index}
                   item={childitem}
                   onFileSelect={onFileSelect}
-                  selectedFile={selectedFile}
+                  selectedPath={selectedPath}
                   level={level + 1}
                   path={currentPath}
                   onAddFile={onAddFile}
