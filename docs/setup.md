@@ -125,8 +125,7 @@ curl -s https://api.groq.com/openai/v1/models \
 ## Tests
 
 ```bash
-node --test app/api/chat/normalize-code-fences.test.ts
-node --test app/api/github-import/repo-tree.test.ts
+npm test    # needs Node 22.18+
 ```
 
 No test framework — these use Node's built-in runner and its native TypeScript support.
