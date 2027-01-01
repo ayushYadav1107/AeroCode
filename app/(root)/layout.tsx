@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: {
     template: "AeroCode - Editor ",
-    default: "Code Editor For VibeCoders - AeroCode",
+    default: "AeroCode - Get good at debugging",
   },
 };
 

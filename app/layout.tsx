@@ -14,7 +14,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: "AeroCode - Editor",
   description:
-    "AeroCode - Editor - Code Editor For VibeCoders is a free online code editor that lets you write, debug, and run your code in the browser. It is an open source editor that is easy to use and has a simple interface. It is also a great way to learn programming and get started with coding.",
+    "Practice debugging on small broken projects, then build your own in a full editor that runs in the browser.",
 };
 
 export default async function RootLayout({

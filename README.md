@@ -4,17 +4,17 @@
 
 # AeroCode
 
-### Vibe code with intelligence
+### Get good at debugging
 
-**A full development environment in your browser, with an AI assistant that knows what you are working on.**
+**Small broken projects to fix in your browser, and a full editor for building your own.**
 
-Spin up a React, Next.js, Vue, Angular, Express or Hono project — or import a GitHub repo — then edit, install and run it entirely in a browser tab.
+Pick a [challenge](https://aerocode-ebon.vercel.app/challenges), read the bug report and get the tests passing. Or spin up a React, Next.js, Vue, Angular, Express or Hono project — or import a GitHub repo — then edit, install and run it entirely in a browser tab.
 
 <br/>
 
 ### 🚀 [**Try the live app → aerocode-ebon.vercel.app**](https://aerocode-ebon.vercel.app/)
 
-Sign in with Google or GitHub. No install needed.
+Challenges need no account. Sign in with Google or GitHub to use the editor.
 
 <br/>
 
@@ -42,7 +42,21 @@ Sign in with Google or GitHub. No install needed.
 
 ---
 
-## ✨ What it does
+## 🐞 Debugging challenges
+
+![A challenge: bug report and failing test on the left, code on the right](docs/images/challenge.png)
+
+Five small projects, each with one hidden bug and a report that describes the symptom, not the cause. You edit the code, press **Ctrl+S** to run the tests, and get a time and hint count you can share as a link to beat.
+
+- **The tests run in the tab.** Node's own test runner works inside a WebContainer. The challenges have no dependencies, so there is no `npm install` to wait for.
+- **Every bug is checked.** `npm test` runs each challenge twice with the same command the browser uses. The broken version must fail at least one test and still pass others. The version with the fix must pass them all.
+- **Endless loops can't freeze the page.** Code that never finishes is stopped, and the runtime restarts by itself.
+
+Adding one is a folder of files: see [Architecture → Debugging challenges](docs/architecture.md#debugging-challenges).
+
+---
+
+## ✨ The editor
 
 <table>
 <tr>
@@ -256,9 +270,7 @@ npm run dev     # dev server (Turbopack)
 npm run build   # production build — type-checks the whole project
 npm start       # serve the production build
 npm run lint    # eslint
-
-node --test app/api/chat/normalize-code-fences.test.ts
-node --test app/api/github-import/repo-tree.test.ts
+npm test        # unit tests (Node 22.18+)
 ```
 
 ---
@@ -273,6 +285,7 @@ app/                     routes and API handlers
 └── api/template/[id]/   reads a starter template off disk
 
 features/                feature-scoped UI, hooks and server actions
+├── challenges/          debugging challenges: loader, test runner, workspace
 ├── ai-chat/             chat panel, code blocks, persistence
 ├── playground/          editor, file tree, playground actions
 ├── webContainers/       in-browser runtime + terminal
@@ -282,6 +295,7 @@ features/                feature-scoped UI, hooks and server actions
 lib/                     prisma client, groq client, utils
 prisma/                  schema
 Aerocode-starters/       project templates copied into new playgrounds
+challenges/              the broken projects, their tests and their fixes
 docs/                    documentation and screenshots
 ```
 
