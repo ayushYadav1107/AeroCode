@@ -11,7 +11,6 @@ import {
   Send,
   User,
   Copy,
-  Check,
   X,
   Paperclip,
   FileText,
@@ -24,7 +23,6 @@ import {
   Settings,
   Zap,
   Brain,
-  Terminal,
   Search,
   Filter,
   Download,
@@ -70,25 +68,12 @@ interface FileAttachment {
   mimeType?: string;
 }
 
-interface CodeSuggestion {
-  id: string;
-  title: string;
-  description: string;
-  code: string;
-  language: string;
-  insertPosition?: { line: number; column: number };
-  fileName?: string;
-  confidence?: number;
-  category?: "optimization" | "bug_fix" | "feature" | "refactor" | "security";
-}
-
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   id: string;
   timestamp: Date;
   attachments?: FileAttachment[];
-  suggestions?: CodeSuggestion[];
   type?: "chat" | "code_review" | "suggestion" | "error_fix" | "optimization";
   tokens?: number;
   model?: string;
@@ -149,158 +134,6 @@ const MessageTypeIndicator: React.FC<{
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         {model && <span>{model}</span>}
         {tokens && <span>{tokens} tokens</span>}
-      </div>
-    </div>
-  );
-};
-
-const CodeSuggestionCard: React.FC<{
-  suggestion: CodeSuggestion;
-  onInsert: () => void;
-  onCopy: () => void;
-  onRun?: (code: string, language: string) => void;
-  activeFileName?: string;
-}> = ({ suggestion, onInsert, onCopy, onRun, activeFileName }) => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    await onCopy();
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const getCategoryColor = (category?: string) => {
-    switch (category) {
-      case "optimization":
-        return "bg-yellow-500/10 text-yellow-400 border-yellow-500/20";
-      case "bug_fix":
-        return "bg-red-500/10 text-red-400 border-red-500/20";
-      case "feature":
-        return "bg-green-500/10 text-green-400 border-green-500/20";
-      case "refactor":
-        return "bg-blue-500/10 text-blue-400 border-blue-500/20";
-      case "security":
-        return "bg-purple-500/10 text-purple-400 border-purple-500/20";
-      default:
-        return "bg-muted text-muted-foreground border-border";
-    }
-  };
-
-  return (
-    <div className="border border-border rounded-lg overflow-hidden bg-muted/30 my-3 group hover:bg-card/50 transition-colors">
-      <div className="p-3 bg-muted/30">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              <h4 className="text-sm font-medium text-foreground">
-                {suggestion.title}
-              </h4>
-              {suggestion.category && (
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    "text-xs",
-                    getCategoryColor(suggestion.category)
-                  )}
-                >
-                  {suggestion.category}
-                </Badge>
-              )}
-              {suggestion.confidence && (
-                <Badge variant="outline" className="text-xs">
-                  {Math.round(suggestion.confidence * 100)}% match
-                </Badge>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mb-2">
-              {suggestion.description}
-            </p>
-            {suggestion.fileName && (
-              <div className="text-xs text-muted-foreground">
-                Target: {suggestion.fileName}
-                {suggestion.insertPosition && (
-                  <span className="ml-2">
-                    Line {suggestion.insertPosition.line}:
-                    {suggestion.insertPosition.column}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleCopy}
-                  className="h-7 px-2 text-muted-foreground hover:text-foreground"
-                >
-                  {copied ? (
-                    <Check className="h-3 w-3" />
-                  ) : (
-                    <Copy className="h-3 w-3" />
-                  )}
-                  <span className="ml-1 text-xs">Copy</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Copy code to clipboard</TooltipContent>
-            </Tooltip>
-
-            {onRun &&
-              ["javascript", "python", "bash"].includes(
-                suggestion.language
-              ) && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        onRun(suggestion.code, suggestion.language)
-                      }
-                      className="h-7 px-2 text-green-400 hover:text-green-300 hover:bg-green-500/10"
-                    >
-                      <Terminal className="h-3 w-3" />
-                      <span className="ml-1 text-xs">Run</span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Run code</TooltipContent>
-                </Tooltip>
-              )}
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onInsert}
-                  className="h-7 px-2 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10"
-                  disabled={!activeFileName}
-                >
-                  <Plus className="h-3 w-3" />
-                  <span className="ml-1 text-xs">Insert</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                {activeFileName
-                  ? `Insert into ${activeFileName}`
-                  : "No active file"}
-              </TooltipContent>
-            </Tooltip>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t border-border">
-        <EnhancedCodeBlock
-          className={`language-${suggestion.language}`}
-          onInsert={() => onInsert()}
-          onRun={onRun}
-          fileName={suggestion.fileName}
-        >
-          {suggestion.code}
-        </EnhancedCodeBlock>
       </div>
     </div>
   );
@@ -580,119 +413,6 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
     });
   };
 
-  // Enhanced code suggestions with more categories
-  const generateCodeSuggestions = (
-    content: string,
-    attachments: FileAttachment[]
-  ): CodeSuggestion[] => {
-    const suggestions: CodeSuggestion[] = [];
-
-    // Context-aware suggestions based on active file
-    if (activeFileContent && activeFileName) {
-      // Security suggestions
-      if (
-        content.toLowerCase().includes("security") ||
-        content.toLowerCase().includes("vulnerability")
-      ) {
-        suggestions.push({
-          id: "security-headers",
-          title: "Add Security Headers",
-          description: "Implement security headers for web applications",
-          code: `// Security headers middleware\nconst securityHeaders = {\n  'X-Content-Type-Options': 'nosniff',\n  'X-Frame-Options': 'DENY',\n  'X-XSS-Protection': '1; mode=block',\n  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',\n  'Content-Security-Policy': \"default-src 'self'\"\n};\n\napp.use((req, res, next) => {\n  Object.entries(securityHeaders).forEach(([key, value]) => {\n    res.setHeader(key, value);\n  });\n  next();\n});`,
-          language: activeFileLanguage || "javascript",
-          fileName: activeFileName,
-          confidence: 0.9,
-          category: "security",
-        });
-      }
-
-      // Performance optimization suggestions
-      if (
-        content.toLowerCase().includes("optimize") ||
-        content.toLowerCase().includes("performance")
-      ) {
-        suggestions.push({
-          id: "performance-optimization",
-          title: "Performance Optimization",
-          description:
-            "Optimize component rendering with React.memo and useMemo",
-          code: `import React, { memo, useMemo, useCallback } from 'react';\n\nconst OptimizedComponent = memo(({ data, onUpdate }) => {\n  const processedData = useMemo(() => {\n    return data.map(item => ({\n      ...item,\n      processed: true\n    }));\n  }, [data]);\n\n  const handleUpdate = useCallback((id) => {\n    onUpdate(id);\n  }, [onUpdate]);\n\n  return (\n    <div>\n      {processedData.map(item => (\n        <div key={item.id} onClick={() => handleUpdate(item.id)}>\n          {item.name}\n        </div>\n      ))}\n    </div>\n  );\n});\n\nexport default OptimizedComponent;`,
-          language: activeFileLanguage || "jsx",
-          fileName: activeFileName,
-          confidence: 0.85,
-          category: "optimization",
-        });
-      }
-
-      // Error handling suggestions
-      if (
-        content.toLowerCase().includes("error") ||
-        content.toLowerCase().includes("fix")
-      ) {
-        suggestions.push({
-          id: "error-boundary",
-          title: "Add Error Boundary",
-          description: "Comprehensive error boundary for React applications",
-          code: `import React from 'react';\n\nclass ErrorBoundary extends React.Component {\n  constructor(props) {\n    super(props);\n    this.state = { hasError: false, error: null, errorInfo: null };\n  }\n\n  static getDerivedStateFromError(error) {\n    return { hasError: true };\n  }\n\n  componentDidCatch(error, errorInfo) {\n    this.setState({\n      error: error,\n      errorInfo: errorInfo\n    });\n    \n    // Log error to monitoring service\n    console.error('Error caught by boundary:', error, errorInfo);\n  }\n\n  render() {\n    if (this.state.hasError) {\n      return (\n        <div className=\"error-boundary\">\n          <h2>Something went wrong.</h2>\n          <details style={{ whiteSpace: 'pre-wrap' }}>\n            {this.state.error && this.state.error.toString()}\n            <br />\n            {this.state.errorInfo.componentStack}\n          </details>\n        </div>\n      );\n    }\n\n    return this.props.children;\n  }\n}`,
-          language: activeFileLanguage || "jsx",
-          fileName: activeFileName,
-          confidence: 0.88,
-          category: "bug_fix",
-        });
-      }
-
-      // Type safety suggestions for TypeScript
-      if (activeFileLanguage === "typescript" || activeFileLanguage === "tsx") {
-        suggestions.push({
-          id: "advanced-types",
-          title: "Advanced TypeScript Types",
-          description: "Improve type safety with advanced TypeScript patterns",
-          code: `// Utility types for better type safety\ntype DeepReadonly<T> = {\n  readonly [P in keyof T]: T[P] extends object ? DeepReadonly<T[P]> : T[P];\n};\n\ntype NonNullable<T> = T extends null | undefined ? never : T;\n\ntype ApiResponse<T> = {\n  data: T;\n  status: 'success' | 'error';\n  message?: string;\n  timestamp: Date;\n};\n\n// Generic hook with proper typing\nfunction useApi<T>(url: string): {\n  data: T | null;\n  loading: boolean;\n  error: string | null;\n  refetch: () => Promise<void>;\n} {\n  const [data, setData] = useState<T | null>(null);\n  const [loading, setLoading] = useState(false);\n  const [error, setError] = useState<string | null>(null);\n\n  const refetch = useCallback(async () => {\n    setLoading(true);\n    setError(null);\n    try {\n      const response = await fetch(url);\n      const result: ApiResponse<T> = await response.json();\n      setData(result.data);\n    } catch (err) {\n      setError(err instanceof Error ? err.message : 'Unknown error');\n    } finally {\n      setLoading(false);\n    }\n  }, [url]);\n\n  return { data, loading, error, refetch };\n}`,
-          language: "typescript",
-          fileName: activeFileName,
-          confidence: 0.92,
-          category: "feature",
-        });
-      }
-    }
-
-    // Analyze attachments for context
-    attachments.forEach((file) => {
-      if (file.type === "code") {
-        if (file.content.includes("TODO") || file.content.includes("FIXME")) {
-          suggestions.push({
-            id: `todo-${file.id}`,
-            title: `Complete TODO in ${file.name}`,
-            description: "Implementation for the TODO comment",
-            code: `// Implementation for TODO\nconst implementation = async () => {\n  try {\n    // Add your logic here\n    const result = await performOperation();\n    return { success: true, data: result };\n  } catch (error) {\n    console.error('Operation failed:', error);\n    return { success: false, error: error.message };\n  }\n};`,
-            language: file.language,
-            fileName: file.name,
-            confidence: 0.7,
-            category: "feature",
-          });
-        }
-
-        if (
-          file.content.includes("console.log") &&
-          file.language === "javascript"
-        ) {
-          suggestions.push({
-            id: `logging-${file.id}`,
-            title: `Improve Logging in ${file.name}`,
-            description: "Replace console.log with proper logging",
-            code: `// Improved logging utility\nconst logger = {\n  info: (message, data) => {\n    console.info(\`[INFO] \${new Date().toISOString()}: \${message}\`, data);\n  },\n  warn: (message, data) => {\n    console.warn(\`[WARN] \${new Date().toISOString()}: \${message}\`, data);\n  },\n  error: (message, error) => {\n    console.error(\`[ERROR] \${new Date().toISOString()}: \${message}\`, error);\n  },\n  debug: (message, data) => {\n    if (process.env.NODE_ENV === 'development') {\n      console.debug(\`[DEBUG] \${new Date().toISOString()}: \${message}\`, data);\n    }\n  }\n};\n\n// Usage: logger.info('User logged in', { userId: 123 });`,
-            language: file.language,
-            fileName: file.name,
-            confidence: 0.75,
-            category: "refactor",
-          });
-        }
-      }
-    });
-
-    return suggestions;
-  };
-
   const getChatModePrompt = (mode: string, content: string, context: any) => {
     const baseContext = {
       activeFile: activeFileName,
@@ -790,7 +510,6 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
 
       if (response.ok) {
         const data = await response.json();
-        const suggestions = generateCodeSuggestions(input.trim(), attachments);
 
         if (playgroundId) {
           saveChatMessage(playgroundId, "assistant", data.response);
@@ -802,7 +521,6 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
             role: "assistant",
             content: data.response,
             timestamp: new Date(),
-            suggestions: suggestions.length > 0 ? suggestions : undefined,
             id: Date.now().toString(),
             type: messageType,
             tokens: data.tokens,
@@ -855,14 +573,6 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
         fileName || activeFileName,
         position || cursorPosition
       );
-    }
-  };
-
-  const handleCopySuggestion = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch (err) {
-      console.error("Failed to copy code:", err);
     }
   };
 
@@ -1130,9 +840,8 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
                     Enhanced AI Assistant
                   </h3>
                   <p className="text-muted-foreground max-w-md mx-auto leading-relaxed mb-6">
-                    Advanced AI coding assistant with file attachments, code
-                    execution, smart suggestions, and comprehensive analysis
-                    capabilities.
+                    Ask about the file you have open, or attach other files for
+                    more context.
                   </p>
                   <div className="grid grid-cols-2 gap-2 max-w-lg mx-auto">
                     {[
@@ -1273,34 +982,6 @@ export const AIChatSidePanel: React.FC<AIChatSidePanelProps> = ({
                       </Avatar>
                     )}
                   </div>
-
-                  {/* Enhanced Code suggestions */}
-                  {msg.role === "assistant" &&
-                    msg.suggestions &&
-                    msg.suggestions.length > 0 && (
-                      <div className="ml-14 space-y-2">
-                        <div className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
-                          <Sparkles className="h-4 w-4 text-purple-400" />
-                          Smart Code Suggestions ({msg.suggestions.length}):
-                        </div>
-                        {msg.suggestions.map((suggestion) => (
-                          <CodeSuggestionCard
-                            key={suggestion.id}
-                            suggestion={suggestion}
-                            onInsert={() =>
-                              handleInsertCode(
-                                suggestion.code,
-                                suggestion.fileName,
-                                suggestion.insertPosition
-                              )
-                            }
-                            onCopy={() => handleCopySuggestion(suggestion.code)}
-                            onRun={onRunCode}
-                            activeFileName={activeFileName}
-                          />
-                        ))}
-                      </div>
-                    )}
                 </div>
               ))}
 
