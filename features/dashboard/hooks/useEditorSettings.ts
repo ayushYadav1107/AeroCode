@@ -9,7 +9,6 @@ export type EditorSettings = {
   wordWrap: boolean;
   minimap: boolean;
   lineNumbers: boolean;
-  autoSave: boolean;
 };
 
 export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
@@ -18,7 +17,6 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
   wordWrap: true,
   minimap: true,
   lineNumbers: true,
-  autoSave: false,
 };
 
 type EditorSettingsStore = EditorSettings & {
