@@ -30,7 +30,6 @@ export default async function Image() {
             Get good at finding out what&apos;s wrong
           </div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element -- next/image doesn't work in here */}
         <img src={`data:image/svg+xml;base64,${logo}`} width={420} height={317} alt="" />
       </div>
     ),
