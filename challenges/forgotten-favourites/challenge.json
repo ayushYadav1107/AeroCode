@@ -7,10 +7,10 @@
   "report": "I mark recipes as favourites and the hearts turn red. When I close the app and open it again, all the hearts are empty.\n\nOther settings are remembered. My dark theme is still on and it still greets me by name.",
   "hints": [
     "The theme and the name survive, the favourites don't. How is the value of favourites different from the other two?",
-    "Log the text that gets saved. What does it say after \"favourites\"?",
-    "JSON knows objects, arrays, text, numbers, true, false and null. What does it make of a Set?"
+    "Log the text that gets saved. What does it say after `\"favourites\"`?",
+    "JSON knows objects, arrays, text, numbers, true, false and null. What does it make of a `Set`?"
   ],
-  "explanation": "Favourites are kept in a Set, and JSON has no such thing. JSON.stringify turns a Set into {} without complaining, so an empty object was saved. Turning it into an array first keeps the contents.",
+  "explanation": "Favourites are kept in a `Set`, and JSON has no such thing. `JSON.stringify` turns a `Set` into `{}` without complaining, so an empty object was saved. Turning it into an array first keeps the contents.",
   "fix": {
     "file": "src/storage.js",
     "find": "storage.setItem(KEY, JSON.stringify(settings));",

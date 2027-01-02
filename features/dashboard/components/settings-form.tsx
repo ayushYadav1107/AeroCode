@@ -27,7 +27,7 @@ function Section({
 }) {
   return (
     <section className="rounded-lg border p-6">
-      <h2 className="text-lg font-medium">{title}</h2>
+      <h2 className="text-lg font-bold tracking-tight">{title}</h2>
       <p className="mb-6 text-sm text-muted-foreground">{description}</p>
       <div className="space-y-6">{children}</div>
     </section>

@@ -88,7 +88,12 @@ function NavItem({ href, label, icon: Icon }: { href: string; label: string; ico
   const { setOpenMobile } = useSidebar();
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild tooltip={label} isActive={pathname === href || pathname.startsWith("/guide/") && href === "/guide"}>
+      <SidebarMenuButton
+        asChild
+        className="h-9 data-active:font-semibold data-active:[&_svg]:text-brand-ink"
+        tooltip={label}
+        isActive={pathname === href || (pathname.startsWith("/guide/") && href === "/guide")}
+      >
         <Link href={href} onClick={() => setOpenMobile(false)}>
           <Icon />
           <span>{label}</span>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import { Prose } from "@/components/prose";
 import { Button } from "@/components/ui/button";
 import { currentUser } from "@/features/auth/actions";
 import { DifficultyBadge } from "@/features/challenges/components/badges";
@@ -44,7 +45,7 @@ export default async function GuidePage({ params }: Props) {
           <ul className="mt-4 space-y-3">
             {signs.map((sign) => (
               <li key={sign} className="border-l-4 border-brand pl-4 leading-relaxed">
-                {sign}
+                <Prose>{sign}</Prose>
               </li>
             ))}
           </ul>
@@ -59,7 +60,9 @@ export default async function GuidePage({ params }: Props) {
               <span className="w-6 shrink-0 text-3xl leading-none font-extrabold text-brand-ink tabular-nums">{i + 1}</span>
               <div>
                 <h3 className="font-bold">{action}</h3>
-                <p className="mt-1 leading-relaxed text-pretty text-muted-foreground">{detail}</p>
+                <p className="mt-1 leading-relaxed text-pretty text-muted-foreground">
+                  <Prose>{detail}</Prose>
+                </p>
               </div>
             </li>
           ))}
@@ -68,7 +71,9 @@ export default async function GuidePage({ params }: Props) {
 
       <section className="mt-14 rounded-2xl bg-muted p-6 sm:p-8">
         <h2 className="text-xl font-bold tracking-tight">Keep it from coming back</h2>
-        <p className="mt-2 max-w-2xl leading-relaxed text-pretty">{prevent}</p>
+        <p className="mt-2 max-w-2xl leading-relaxed text-pretty">
+          <Prose>{prevent}</Prose>
+        </p>
       </section>
 
       <section className="mt-14">

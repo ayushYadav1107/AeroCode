@@ -35,7 +35,7 @@ export default async function SettingsPage() {
         </section>
 
         <section className="rounded-lg border p-6">
-          <h2 className="text-lg font-medium">Public profile</h2>
+          <h2 className="text-lg font-bold tracking-tight">Public profile</h2>
           <p className="mb-5 text-sm text-muted-foreground">
             A page with your name, picture, streak and strengths that you can link from a CV. It&apos;s private until you
             turn it on, and it never shows your email or playgrounds. It also puts your name on the weekly speed round
@@ -47,7 +47,7 @@ export default async function SettingsPage() {
         <SettingsForm />
 
         <section className="rounded-lg border p-6">
-          <h2 className="text-lg font-medium">Delete account</h2>
+          <h2 className="text-lg font-bold tracking-tight">Delete account</h2>
           <p className="mb-5 text-sm text-muted-foreground">Removes your account and everything in it, right away.</p>
           <DeleteAccount />
         </section>

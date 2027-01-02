@@ -6,11 +6,11 @@
   "summary": "A customer keeps seeing a feature we turned off for them.",
   "report": "The new checkout crashed for one of our biggest customers, Acme, so we added a rule that turns it off for them. They still see it.\n\nThe rule is saved and it's at the top of the list. Rules that turn a feature on for someone work straight away. When we switched the feature off for everybody, Acme lost it too, so the switch itself isn't broken.",
   "hints": [
-    "Turning on by rule works and turning off doesn't. Where does a true from a rule get treated differently from a false?",
-    "Log what ruleFor returns for Acme, and then what isOn returns. What happened in between?",
-    "|| moves on to the right-hand side for anything that counts as false. That includes a rule whose answer is false."
+    "Turning on by rule works and turning off doesn't. Where does a `true` from a rule get treated differently from a `false`?",
+    "Log what `ruleFor` returns for Acme, and then what `isOn` returns. What happened in between?",
+    "`||` moves on to the right-hand side for anything that counts as false. That includes a rule whose answer is `false`."
   ],
-  "explanation": "A rule can answer true, false or nothing at all. || can't tell the last two apart, so \"off for Acme\" was treated as \"no rule\" and the percentage decided instead. ?? only falls through when there is no answer.",
+  "explanation": "A rule can answer `true`, `false` or nothing at all. `||` can't tell the last two apart, so \"off for Acme\" was treated as \"no rule\" and the percentage decided instead. `??` only falls through when there is no answer.",
   "fix": {
     "file": "src/flags.js",
     "find": "return ruleFor(flag, customer) || isInRollout(flag, customer);",

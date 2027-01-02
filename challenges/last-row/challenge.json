@@ -7,7 +7,7 @@
   "report": "When I import contacts from my accounting program, the last person is always missing. If I open the file in Notepad, press Enter at the very end and save, everybody is imported.\n\nFiles from my colleague's spreadsheet work without doing that. It happens with long files and short ones.",
   "hints": [
     "What does pressing Enter at the end add to the file, and what in the code is waiting for it?",
-    "Follow the variable rest in lines.js. What is in it when the loop is over?",
+    "Follow the variable `rest` in `lines.js`. What is in it when the loop is over?",
     "The loop hands out a line each time it finds a line break. The last line of some files never gets one."
   ],
   "explanation": "The reader keeps an unfinished line until its line break arrives. A file without a final line break leaves its last line sitting there when the input ends. Anything still waiting has to be handed out after the loop.",

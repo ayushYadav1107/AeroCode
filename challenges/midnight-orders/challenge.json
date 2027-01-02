@@ -7,8 +7,8 @@
   "report": "Our subscription orders are all created at midnight on the dot. The daily export leaves them out. The shop's own total includes them, so the two never match.\n\nOrders placed one second after midnight are in the export. We checked the order list itself and it's complete and in the right order.",
   "hints": [
     "The export cuts a slice out of a sorted list. Which two positions does it look up, and for which times?",
-    "In firstFrom, what should happen when the item in the middle has exactly the time you're looking for?",
-    "When the times are equal, moving low past the middle skips the very item you want."
+    "In `firstFrom`, what should happen when the item in the middle has exactly the time you're looking for?",
+    "When the times are equal, moving `low` past the middle skips the very item you want."
   ],
   "explanation": "The binary search moved past items whose time was equal to the one it was looking for, so it found the first order after midnight, not the first from midnight on. Only items that are strictly earlier can be skipped.",
   "fix": {

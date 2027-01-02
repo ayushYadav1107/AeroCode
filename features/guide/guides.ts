@@ -27,7 +27,7 @@ export const GUIDES: Record<Skill, Guide> = {
       ],
       bug: 4,
       fixed: '  return user.role !== "member" && user.role !== "guest";',
-      why: "No role is both \"member\" and \"guest\", so at least one side is always true. Two things that must both be ruled out need &&.",
+      why: "No role is both `\"member\"` and `\"guest\"`, so at least one side is always true. Two things that must both be ruled out need `&&`.",
       test: "a member can't open the billing page",
     },
     signs: [
@@ -39,7 +39,7 @@ export const GUIDES: Record<Skill, Guide> = {
       ["Pick one input that goes wrong", "Use a real one from the report, not one you make up. \"A member opens billing\" is enough."],
       ["Write true or false above each part", "Work out every half of the condition for that one input, and only then combine them."],
       ["Try the neighbour that works", "Compare it with an input that behaves. The part that differs is the part that decides."],
-      ["Look for the case that isn't there", "Ask what happens with null, an empty list, or a role added last month. Missing code is harder to see than wrong code."],
+      ["Look for the case that isn't there", "Ask what happens with `null`, an empty list, or a role added last month. Missing code is harder to see than wrong code."],
     ],
     prevent:
       "Say what is allowed instead of what isn't. \"Owner or admin\" stays right when someone adds a new role. \"Not a member\" doesn't.",
@@ -60,7 +60,7 @@ export const GUIDES: Record<Skill, Guide> = {
       ],
       bug: 4,
       fixed: "  if (age >= 65) return 800;",
-      why: "\"From 65\" includes 65 itself, and > leaves it out. Only one age in the world shows the bug.",
+      why: "\"From 65\" includes 65 itself, and `>` leaves it out. Only one age in the world shows the bug.",
       test: "a 65-year-old pays 800",
     },
     signs: [
@@ -92,7 +92,7 @@ export const GUIDES: Record<Skill, Guide> = {
       ],
       bug: 2,
       fixed: '  const tags = text.split(",").map((tag) => tag.trim());',
-      why: "Splitting leaves the space in front, so \"red\" and \" red\" are two different tags. The Set does its job on the wrong data.",
+      why: "Splitting leaves the space in front, so `\"red\"` and `\" red\"` are two different tags. The `Set` does its job on the wrong data.",
       test: "\"red, blue, red\" gives blue and red",
     },
     signs: [
@@ -101,9 +101,9 @@ export const GUIDES: Record<Skill, Guide> = {
       "NaN, undefined or [object Object] shows up on the page.",
     ],
     steps: [
-      ["Look at the value, not the variable name", "A variable called price can hold \"$9.00\". Step to the line and read what is really in it, quotes and all."],
+      ["Look at the value, not the variable name", "A variable called `price` can hold `\"$9.00\"`. Step to the line and read what is really in it, quotes and all."],
       ["Go back to where it came in", "Forms, files, addresses and other servers all hand you text. Find the line that should have converted it."],
-      ["Check the types on both sides", "Before you trust a <, a + or a ===, make sure both sides are the same kind of thing."],
+      ["Check the types on both sides", "Before you trust a `<`, a `+` or a `===`, make sure both sides are the same kind of thing."],
       ["Paste in something ugly", "Spaces, accents, an emoji, a field left empty. Real people type all of them."],
     ],
     prevent:
@@ -126,7 +126,7 @@ export const GUIDES: Record<Skill, Guide> = {
       ],
       bug: 4,
       fixed: "  const settings = structuredClone(DEFAULTS);",
-      why: "The spread copies only the top level. Every user still gets the same alerts array, so adding to one adds to all.",
+      why: "The spread copies only the top level. Every user still gets the same `alerts` array, so adding to one adds to all.",
       test: "one person's alert doesn't show up for another",
     },
     signs: [
@@ -137,7 +137,7 @@ export const GUIDES: Record<Skill, Guide> = {
     steps: [
       ["Find the moment it goes bad", "Look for the first step where the value is wrong, not the step where somebody notices."],
       ["Ask who else holds it", "An object or array passed around is shared. Search for every place that keeps it, returns it or puts it in a list."],
-      ["Pair up every change", "Each += has a -=, each add has a remove, each \"loading\" has a \"done\". Check that the second one runs when things fail as well."],
+      ["Pair up every change", "Each `+=` has a `-=`, each add has a remove, each \"loading\" has a \"done\". Check that the second one runs when things fail as well."],
       ["Run it twice", "Call the same thing two times in a row. If the second answer differs, something was left behind."],
     ],
     prevent:
@@ -158,19 +158,19 @@ export const GUIDES: Record<Skill, Guide> = {
       ],
       bug: 2,
       fixed: "  const user = await fetchUser(id);",
-      why: "Without await, user is a promise. A promise has no name, and asking for one gives undefined instead of an error.",
+      why: "Without `await`, `user` is a promise. A promise has no name, and asking for one gives `undefined` instead of an error.",
       test: "a profile has both a name and posts",
     },
     signs: [
       "It works on your computer and fails on a slow connection.",
-      "It works again as soon as you add a console.log or a delay.",
+      "It works again as soon as you add a `console.log` or a delay.",
       "An error disappears, or a \"saved\" message shows up too early.",
     ],
     steps: [
       ["Mark every await, and every missing one", "Go through the calls one by one. Does it return a promise? Does anyone wait for it?"],
-      ["Write down what can happen in between", "At each await, other code gets a turn. Anything you read before it may be out of date after it."],
+      ["Write down what can happen in between", "At each `await`, other code gets a turn. Anything you read before it may be out of date after it."],
       ["Turn the order around", "Make the first request the slowest. If the old answer overwrites the new one, you have found the race."],
-      ["Follow the failure", "Make one call fail and see who catches it. Without await, nobody does."],
+      ["Follow the failure", "Make one call fail and see who catches it. Without `await`, nobody does."],
     ],
     prevent:
       "Test with replies that arrive late and in the wrong order. And check that an answer is still wanted before you use it.",
@@ -272,7 +272,7 @@ export const GUIDES: Record<Skill, Guide> = {
       ["Mark everything that comes from outside", "Addresses, forms, headers, file names, messages from other servers. Any of it can be anything."],
       ["Follow it to where it does something", "A query, a file path, a redirect, HTML. That is where it turns into an attack."],
       ["Ask two questions", "Who is this? And are they allowed to do this, to this exact thing? Most holes answer only the first."],
-      ["Play the attacker", "Try ../, a quote, a <b>, someone else's id, a second click at the same moment."],
+      ["Play the attacker", "Try `../`, a quote, a `<b>`, someone else's id, a second click at the same moment."],
     ],
     prevent:
       "List what is allowed and refuse the rest. And put the check next to the data, so no new page can forget it.",

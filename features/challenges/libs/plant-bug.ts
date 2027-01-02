@@ -66,7 +66,7 @@ export const RULES = {
   offByOne: {
     skill: "boundary",
     hint: "A position or a length is out by one.",
-    lesson: "When only the first or last item is wrong, suspect a missing + 1 or - 1.",
+    lesson: "When only the first or last item is wrong, suspect a missing `+ 1` or `- 1`.",
     plant: ({ node, text }) =>
       node.type === "BinaryExpression" &&
       (node.operator === "+" || node.operator === "-") &&
@@ -111,7 +111,7 @@ export const RULES = {
   lostAwait: {
     skill: "async",
     hint: "Something carries on before the work it depends on has finished.",
-    lesson: "Without await you get a promise, not its result, and errors no longer reach your catch.",
+    lesson: "Without `await` you get a promise, not its result, and errors no longer reach your `catch`.",
     plant: ({ node, text }) =>
       node.type === "AwaitExpression"
         ? { start: node.start, end: node.end, replacement: text(node.argument) }

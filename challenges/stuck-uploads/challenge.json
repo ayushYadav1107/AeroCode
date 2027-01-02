@@ -7,10 +7,10 @@
   "report": "People on bad connections say the upload page freezes. A few files fail, and the rest say \"waiting\" until they close the tab. There is no error in the console.\n\nWhen only one or two files fail, the others do finish, but slower than usual. On a good connection it always works.",
   "hints": [
     "Nothing crashes, so ask what the waiting files are waiting for. What has to be true for the queue to start the next one?",
-    "Log the value of active after each task ends. Does it go back to 0?",
-    "Compare the two ways a task can end in queue.js. Only one of them gives its slot back."
+    "Log the value of `active` after each task ends. Does it go back to 0?",
+    "Compare the two ways a task can end in `queue.js`. Only one of them gives its slot back."
   ],
-  "explanation": "The queue only gave a slot back when a task succeeded. Every failure used one up for good, which is why one or two failures made things slower and a few more stopped the queue completely. Each task has to release its slot however it ends, which is what finally is for.",
+  "explanation": "The queue only gave a slot back when a task succeeded. Every failure used one up for good, which is why one or two failures made things slower and a few more stopped the queue completely. Each task has to release its slot however it ends, which is what `finally` is for.",
   "fix": {
     "file": "src/queue.js",
     "find": "      reject(error);",

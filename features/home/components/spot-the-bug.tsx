@@ -23,7 +23,7 @@ const PUZZLES: Puzzle[] = [
     ],
     bug: 4,
     fixed: "  for (let n = 1; n <= count; n++) {",
-    why: "The loop stops one short. Pages count from 1, so the last one is count itself.",
+    why: "The loop stops one short. Pages count from 1, so the last one is `count` itself.",
     test: "30 results, 10 per page: shows pages 1, 2, 3",
   },
   {
@@ -38,7 +38,7 @@ const PUZZLES: Puzzle[] = [
     ],
     bug: 2,
     fixed: "  const volume = saved.volume ?? 50;",
-    why: "0 counts as false, so || swaps a real 0 for 50. ?? only steps in when nothing was saved.",
+    why: "`0` counts as false, so `||` swaps a real 0 for 50. `??` only steps in when nothing was saved.",
     test: "a saved volume of 0 stays 0",
   },
   {
@@ -56,7 +56,7 @@ const PUZZLES: Puzzle[] = [
     ],
     bug: 3,
     fixed: "    await sendMail(email, TEMPLATE);",
-    why: "Without await, the function moves on before the mail fails, so catch never sees the error.",
+    why: "Without `await`, the function moves on before the mail fails, so `catch` never sees the error.",
     test: 'a failed send shows "Could not send"',
   },
 ];

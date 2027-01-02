@@ -238,7 +238,7 @@ export function Creator() {
               </Label>
               <Input
                 id="file-name"
-                className="h-7 w-36 font-mono text-xs"
+                className="h-8 w-40 font-mono text-sm"
                 value={fileName}
                 aria-invalid={!nameIsValid}
                 onChange={(event) => {

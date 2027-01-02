@@ -40,7 +40,7 @@ export function CodeBlock({ code, language, isDark, onInsert }: CodeBlockProps) 
       <SyntaxHighlighter
         language={language}
         style={isDark ? vscDarkPlus : vs}
-        customStyle={{ margin: 0, padding: 12, border: 0, background: "transparent", fontSize: 12 }}
+        customStyle={{ margin: 0, padding: 12, border: 0, background: "transparent", fontSize: 13 }}
         codeTagProps={{ style: { fontFamily: "var(--font-mono)" } }}
       >
         {code}

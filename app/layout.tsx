@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const session = await auth();
   return (
     <html lang="en" suppressHydrationWarning className={`${figtree.variable} ${jetbrains.variable}`}>
-      <body className="antialiased">
+      <body className="dark:antialiased">
         <SessionProvider session={session}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <Toaster />

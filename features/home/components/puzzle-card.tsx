@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { CodeLines } from "@/components/code-lines";
+import { Prose } from "@/components/prose";
 import { cn } from "@/lib/utils";
 
 export interface Puzzle {
@@ -67,7 +68,8 @@ export function PuzzleCard({ puzzle, label, onFound, children, className }: Puzz
         {found ? (
           <>
             <p className="text-sm leading-relaxed">
-              <strong>{wrong.length === 0 ? "First guess." : "That's the one."}</strong> {puzzle.why}
+              <strong>{wrong.length === 0 ? "First guess." : "That's the one."}</strong>{" "}
+              <Prose>{puzzle.why}</Prose>
             </p>
             {children}
           </>

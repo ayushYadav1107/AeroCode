@@ -38,10 +38,10 @@ export function ChallengeList({ challenges }: { challenges: ListedChallenge[] })
             {SKILLS[id].label}
           </FilterButton>
         ))}
-        <span className="ml-auto flex items-center gap-2">
-          <Switch id="hide-solved" checked={hideSolved} onCheckedChange={setHideSolved} />
-          <Label htmlFor="hide-solved">Hide fixed</Label>
-        </span>
+      </div>
+      <div className="mt-4 flex items-center gap-2">
+        <Switch id="hide-solved" checked={hideSolved} onCheckedChange={setHideSolved} />
+        <Label htmlFor="hide-solved">Hide the ones I&apos;ve fixed</Label>
       </div>
 
       {shown.length === 0 ? (
@@ -54,7 +54,7 @@ export function ChallengeList({ challenges }: { challenges: ListedChallenge[] })
           const here = shown.filter(({ difficulty }) => difficulty === level);
           if (here.length === 0) return null;
           return (
-            <section key={level} className="mt-8">
+            <section key={level} className="mt-8 first-of-type:mt-6">
               <div className="flex items-center justify-between gap-4">
                 <h2 className="text-xl font-bold tracking-tight">{level}</h2>
                 <Progress challenges={here} />
@@ -76,11 +76,14 @@ export function ChallengeList({ challenges }: { challenges: ListedChallenge[] })
 function Progress({ challenges }: { challenges: ListedChallenge[] }) {
   const fixed = challenges.filter(({ solved }) => solved).length;
   return (
-    <span role="img" aria-label={`${fixed} of ${challenges.length} fixed`} className="flex gap-0.5">
-      {challenges.map(({ slug, solved }) => (
-        <span key={slug} className={cn("h-2.5 w-4 rounded-sm", solved ? "bg-pass" : "bg-muted")} />
-      ))}
-    </span>
+    <p className="flex items-center gap-3 text-sm text-muted-foreground tabular-nums">
+      <span className="flex gap-0.5" aria-hidden>
+        {challenges.map(({ slug, solved }) => (
+          <span key={slug} className={cn("h-2.5 w-2 rounded-sm sm:w-4", solved ? "bg-pass" : "bg-border")} />
+        ))}
+      </span>
+      {fixed} of {challenges.length} fixed
+    </p>
   );
 }
 
@@ -88,16 +91,18 @@ function ChallengeRow({ challenge }: { challenge: ListedChallenge }) {
   return (
     <li className="relative flex items-center gap-4 px-4 py-4 first:rounded-t-xl last:rounded-b-xl hover:bg-muted/50 sm:px-5">
       <Status challenge={challenge} />
-      <div className="min-w-0 flex-1">
-        <h3 className="font-semibold">
-          {/* The whole row is the link's target. */}
-          <Link href={`/challenges/${challenge.slug}`} className="after:absolute after:inset-0">
-            {challenge.title}
-          </Link>
-        </h3>
-        <p className="mt-0.5 text-sm text-muted-foreground">{challenge.summary}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span>{SKILLS[challenge.skill].label}</span>
+      <div className="min-w-0 flex-1 items-center gap-6 sm:flex">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold">
+            {/* The whole row is the link's target. */}
+            <Link href={`/challenges/${challenge.slug}`} className="after:absolute after:inset-0">
+              {challenge.title}
+            </Link>
+          </h3>
+          <p className="mt-0.5 text-sm text-muted-foreground">{challenge.summary}</p>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground sm:mt-0 sm:w-44 sm:flex-col sm:text-right">
+          <span className="font-medium text-foreground">{SKILLS[challenge.skill].label}</span>
           <span>
             {challenge.solved
               ? `Fixed in ${formatTime(challenge.solved.seconds)} with ${plural(challenge.solved.hints, "hint")}`
@@ -119,7 +124,7 @@ function Status({ challenge: { solved, isStarted } }: { challenge: ListedChallen
   }
   return (
     <CircleDashed
-      className={cn("size-7 shrink-0", isStarted ? "text-brand-ink" : "text-muted-foreground/50")}
+      className={cn("size-7 shrink-0", isStarted ? "text-brand-ink" : "text-muted-foreground")}
       aria-label={isStarted ? "Started" : "Not started"}
     />
   );

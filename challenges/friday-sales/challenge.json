@@ -8,9 +8,9 @@
   "hints": [
     "Receipts get the date right and the report doesn't. Compare how each of them turns a time into a day.",
     "London is fine in winter and New York is off by a few hours. Which clock does the report seem to run on?",
-    "toISOString always gives the date in UTC. There's already a function here that knows about a shop's time zone."
+    "`toISOString` always gives the date in UTC. There's already a function here that knows about a shop's time zone."
   ],
-  "explanation": "toISOString gives the day in UTC, which is ahead of New York and behind Tokyo. A sale at 9 pm on Friday in New York is already Saturday in UTC. Days only mean something in a time zone, so the report has to use the shop's own, like the receipts do.",
+  "explanation": "`toISOString` gives the day in UTC, which is ahead of New York and behind Tokyo. A sale at 9 pm on Friday in New York is already Saturday in UTC. Days only mean something in a time zone, so the report has to use the shop's own, like the receipts do.",
   "fix": {
     "file": "src/report.js",
     "find": "const day = new Date(sale.time).toISOString().slice(0, 10);",

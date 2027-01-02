@@ -65,9 +65,9 @@ export const configureMonaco = (monaco: Monaco, theme: EditorTheme = "dark") => 
     inherit: true,
     rules: [
       // Comments
-      { token: "comment", foreground: "7C7C7C", fontStyle: "italic" },
-      { token: "comment.line", foreground: "7C7C7C", fontStyle: "italic" },
-      { token: "comment.block", foreground: "7C7C7C", fontStyle: "italic" },
+      { token: "comment", foreground: "8B949E", fontStyle: "italic" },
+      { token: "comment.line", foreground: "8B949E", fontStyle: "italic" },
+      { token: "comment.block", foreground: "8B949E", fontStyle: "italic" },
       
       // Keywords
       { token: "keyword", foreground: "C586C0", fontStyle: "bold" },
@@ -240,7 +240,7 @@ export const configureMonaco = (monaco: Monaco, theme: EditorTheme = "dark") => 
     colors: {
       "editor.background": "#FFFFFF",
       "editor.foreground": "#24292F",
-      "editorLineNumber.foreground": "#9AA0A6",
+      "editorLineNumber.foreground": "#6E7781",
       "editorLineNumber.activeForeground": "#24292F",
       "editor.lineHighlightBackground": "#F6F8FA",
       "editor.selectionBackground": "#BBDFFF",
