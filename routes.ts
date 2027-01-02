@@ -1,44 +1,15 @@
-/**
- * An Array of routes that are accessible to the public
- * These routes do not require authentication
- * @type {string[]}
- */
+/** Open to everyone. Anything not listed here needs an account, including the API. */
+export const publicRoutes = ["/", "/auth/sign-in", "/privacy", "/opengraph-image", "/api/health", "/guide"];
 
-export const publicRoutes: string[] = [
-    "/", // landing page + the "How to use the editor" guide
-    "/challenges",
-]
+/** Public profiles (/u/<name>) and the field guide. */
+export const publicPrefixes = ["/u/", "/guide/"];
 
-/**
- * Debugging challenges, open to anyone. They read no user data and run
- * entirely in the visitor's browser.
- * @type {string}
- */
+export const SIGN_IN = "/auth/sign-in";
 
-export const challengePrefix: string = "/challenges/"
+/** Where people land after signing in, unless they were on their way somewhere. */
+export const HOME = "/dashboard";
 
-/**
- * Everything not listed in publicRoutes/authRoutes requires authentication,
- * so /dashboard, /playground/* and the API routes stay protected by default.
- */
-
-/**
- * An Array of routes that are accessible to the public
- * Routes that start with this (/api/auth) prefix do not require authentication
- * @type {string[]}
- */
-
-export const authRoutes: string[] = [
-    "/auth/sign-in",   // Added leading slash
-   
-]
-
-/**
- * An Array of routes that are accessible to the public
- * Routes that start with this (/api/auth) prefix do not require authentication
- * @type {string}
- */
-
-export const apiAuthPrefix: string = "/api/auth"
-
-export const DEFAULT_LOGIN_REDIRECT = "/"; // Changed to redirect to home page after login
+/** Only paths inside this site, so a crafted link can't send people elsewhere after signing in. */
+export function safePath(path: unknown): string {
+  return typeof path === "string" && /^\/(?![/\\])/.test(path) ? path : HOME;
+}
