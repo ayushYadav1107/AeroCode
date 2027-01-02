@@ -1,0 +1,1 @@
+{ "title": "Email template", "about": "Fills in templates such as \"Hi {{name}}\", with optional sections and safe handling of HTML." }

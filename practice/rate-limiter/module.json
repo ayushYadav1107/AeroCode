@@ -1,0 +1,1 @@
+{ "title": "Rate limiter", "about": "Lets each visitor make a few requests at once, then slows them down. Tokens refill over time." }
