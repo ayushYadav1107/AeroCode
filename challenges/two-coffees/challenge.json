@@ -1,0 +1,19 @@
+{
+  "title": "Two coffees for the price of one",
+  "skill": "async",
+  "difficulty": "Hard",
+  "minutes": 20,
+  "summary": "Paying twice at the same moment only takes money once.",
+  "report": "A customer had $5 on their card, tapped their phone and their watch at the same time, and got two $4 coffees. Afterwards the card showed $1.\n\nWe added a lock last month so that only one payment per card runs at a time. The log shows both payments taking the lock and giving it back. Paying twice, one after the other, is refused like it should be.",
+  "hints": [
+    "The lock is taken and given back. Log when each payment starts, when it finishes and when the lock is released. Is the order what you expect?",
+    "In withLock, when exactly does the finally block run: when the task is done, or when it has been started?",
+    "return task() inside try hands back a promise right away, and finally runs at that moment. What would make it wait?"
+  ],
+  "explanation": "return task() leaves the try block as soon as the promise exists, so finally released the lock while the payment was still running. The second payment then read the old balance. return await task() keeps the lock until the payment is really over.",
+  "fix": {
+    "file": "src/lock.js",
+    "find": "    return task();",
+    "replace": "    return await task();"
+  }
+}

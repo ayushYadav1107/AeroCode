@@ -1,5 +1,6 @@
 {
   "title": "The month nobody paid",
+  "skill": "time",
   "difficulty": "Medium",
   "minutes": 10,
   "summary": "Some subscribers are never billed in February.",

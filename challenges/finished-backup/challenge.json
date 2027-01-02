@@ -1,0 +1,19 @@
+{
+  "title": "The backup that says it's done",
+  "skill": "async",
+  "difficulty": "Easy",
+  "minutes": 6,
+  "summary": "The app says everything is backed up while files are still uploading.",
+  "report": "I press Back up, get \"3 files backed up\" within a blink and close my laptop. At home, none of the files are there.\n\nIf I leave the laptop open for a while, they do arrive. Once I had no internet at all and it still told me that all three files were backed up.",
+  "hints": [
+    "The message shows up too early. What is the code supposed to wait for before it writes it?",
+    "Log a line before the loop, inside it after the upload, and after it. In what order do they appear?",
+    "forEach starts each async function and ignores the promise it gives back. What would let you wait for all of them?"
+  ],
+  "explanation": "forEach doesn't wait for async functions. It started the uploads, threw their promises away and carried on to the message. Errors went missing for the same reason. map keeps the promises, and awaiting Promise.all waits for every one of them.",
+  "fix": {
+    "file": "src/backup.js",
+    "find": "    files.forEach(async (file) => {\n      await cloud.upload(file);\n      uploaded.push(file.name);\n    });",
+    "replace": "    await Promise.all(\n      files.map(async (file) => {\n        await cloud.upload(file);\n        uploaded.push(file.name);\n      }),\n    );"
+  }
+}

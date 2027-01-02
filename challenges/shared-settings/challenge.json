@@ -1,0 +1,19 @@
+{
+  "title": "One person's dark mode",
+  "skill": "state",
+  "difficulty": "Medium",
+  "minutes": 10,
+  "summary": "When one person changes a setting, new users get it too.",
+  "report": "New users are meant to start with the light theme and email notifications. For a few days now, some of them have started in dark mode, or with emails already off.\n\nIt goes back to normal when we restart the server, and then slowly goes wrong again. Nobody has changed the default settings. We looked at the file.",
+  "hints": [
+    "A restart fixes it. So what lives in memory, is shared by everyone and could be changed while the server runs?",
+    "Create two users, change a setting for the first and look at the second. Now look at DEFAULT_SETTINGS.",
+    "{ ...DEFAULT_SETTINGS } copies the outer object. Is the notifications object inside it a copy too?"
+  ],
+  "explanation": "Spreading an object copies one level. Every user still pointed at the same notifications and display objects as the defaults, so changing one user changed the defaults for everyone after them. structuredClone copies every level.",
+  "fix": {
+    "file": "src/users.js",
+    "find": "settings: { ...DEFAULT_SETTINGS },",
+    "replace": "settings: structuredClone(DEFAULT_SETTINGS),"
+  }
+}

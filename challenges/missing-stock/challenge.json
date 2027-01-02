@@ -1,5 +1,6 @@
 {
   "title": "The sale that never left the shelf",
+  "skill": "state",
   "difficulty": "Medium",
   "minutes": 10,
   "summary": "The first order after a restart doesn't reduce the stock count.",
