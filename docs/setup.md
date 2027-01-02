@@ -10,7 +10,7 @@ Getting AeroCode running on your machine.
 
 | | |
 |---|---|
-| Node.js | 20+ (22+ recommended; the test files rely on native TypeScript stripping in 22.6+) |
+| Node.js | 22.18 or newer. The tests use its built-in TypeScript support |
 | MongoDB | An Atlas cluster, or any MongoDB with a replica set — Prisma requires one |
 | Browser | Chromium, Firefox or Safari. WebContainers need a modern engine |
 
@@ -54,6 +54,7 @@ GROQ_API_KEY="gsk_..."
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Override the model. Must be one your key can access |
 | `GROQ_TIMEOUT_MS` | `30000` | Request timeout |
 | `GITHUB_TOKEN` | — | Lifts GitHub's 60 req/hr unauthenticated limit for repo imports |
+| `NEXT_PUBLIC_APP_URL` | Provided by Vercel | The public address, for share pictures and the sitemap |
 
 Generate `AUTH_SECRET` with:
 
@@ -125,10 +126,13 @@ curl -s https://api.groq.com/openai/v1/models \
 ## Tests
 
 ```bash
-npm test    # needs Node 22.18+
+npm test                            # unit tests, and every challenge broken and fixed
+npm run practice:build -- --check   # plants every practice bug again
+npm run lint                        # no errors or warnings allowed
+npm run build                       # also checks the types
 ```
 
-No test framework — these use Node's built-in runner and its native TypeScript support.
+CI runs all four on every push. There is no test framework: they use Node's own runner.
 
 ---
 
@@ -139,7 +143,8 @@ No test framework — these use Node's built-in runner and its native TypeScript
 | Preview pane blank / WebContainer fails | COOP/COEP headers missing. Check [`next.config.ts`](../next.config.ts); they must be present on every route |
 | `EPERM ... query_engine-windows.dll.node` on `prisma generate` | A dev server is holding the file. Stop it and rerun |
 | Redirected to sign-in unexpectedly | The route isn't in `publicRoutes` in [`routes.ts`](../routes.ts) — deny by default |
-| `GROQ_API_KEY is not set` | Missing from `.env`, or the dev server was started before you added it |
+| "The AI isn't set up on this server" | `GROQ_API_KEY` is missing from `.env`, or the dev server was started before you added it |
+| `practice/bugs.json is out of date` | A practice module or a rule changed. Run `npm run practice:build` |
 | OAuth "redirect_uri_mismatch" | The callback URL registered with the provider doesn't match exactly, including scheme and port |
 
 ---
