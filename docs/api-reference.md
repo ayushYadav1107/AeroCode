@@ -8,40 +8,52 @@ Every HTTP route, plus the server actions that back most data access.
 
 ## Authentication
 
-All routes except `/api/auth/*` sit behind [`middleware.ts`](../middleware.ts). An unauthenticated request is **302-redirected to `/auth/sign-in`** rather than given a 401 — worth knowing when testing with `curl`, because you will see a redirect, not JSON.
+Every route except `/api/auth/*` and `/api/health` needs a session. [`middleware.ts`](../middleware.ts) answers `401` with JSON when there is none, and each route checks again.
 
-```bash
-# expect 302 without a session
-curl -i http://localhost:3000/api/chat
-```
+Errors look the same everywhere: `{ "error": "a sentence you can show" }`. Over the limit, it is `429`.
+
+---
+
+## `POST /api/coach`
+
+Help with a challenge. Answers in plain text, piece by piece.
+
+| Field | Type | Notes |
+|---|---|---|
+| `slug` | `string` | The challenge |
+| `message` | `string` | Up to 2,000 characters |
+| `edits` | `Record<path, string>` | The code as it is now |
+| `results` | `string` | The latest test results |
+
+**Errors**: `400` no message or too long, `404` no such challenge, `502` the AI didn't answer.
+
+---
+
+## `POST /api/draft`
+
+A first version of some text for the create page.
+
+| Field | Type | Notes |
+|---|---|---|
+| `kind` | `"tests"` or `"report"` | |
+| `code` | `string` | The code for tests, or a diff for a report. Up to 20 KB |
+| `fileName` | `string` | Such as `cart.js` |
+
+**200**: `{ "text": "..." }`
 
 ---
 
 ## `POST /api/chat`
 
-AI chat, used by the side panel.
+The playground's chat. Answers in plain text, piece by piece.
 
-**Body**
+| Field | Type | Notes |
+|---|---|---|
+| `message` | `string` | Up to 8,000 characters |
+| `history` | `{role, content}[]` | The last 10 are used |
+| `files` | `{name, content}[]` | The open file and attachments. Up to 6 files, 30 KB of each |
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `message` | `string` | yes | The user's message |
-| `history` | `{role, content}[]` | no | Last 10 are used; invalid entries filtered |
-| `language` | `string` | no | Language of the open file; used by the fence normalizer |
-| `action` | `"enhance"` | no | Switches to prompt-enhancement mode |
-
-**200**
-```json
-{ "response": "markdown", "timestamp": "2026-01-01T00:00:00.000Z" }
-```
-
-**Errors** — `400` missing/invalid `message`; `500` with a specific `details` string (no API key, invalid key, rate limited, timeout).
-
-```json
-{ "error": "Failed to generate AI response", "details": "GROQ_API_KEY is not set…" }
-```
-
-`GET /api/chat` returns a health/status object.
+**Errors**: `400` no message or too long, `502` the AI didn't answer.
 
 ---
 
@@ -126,6 +138,12 @@ Returns the starter file tree for a playground's template. Reads from `Aerocode-
 
 ---
 
+## `GET /api/health`
+
+`{ "ok": true }`, or `503` with `{ "ok": false }` when the database can't be reached. Public, for uptime monitors.
+
+---
+
 ## `/api/auth/[...nextauth]`
 
 Auth.js handler — sign-in, callbacks, sign-out, session. Publicly reachable by necessity. Callback URLs:
@@ -137,9 +155,42 @@ Auth.js handler — sign-in, callbacks, sign-out, session. Publicly reachable by
 
 ---
 
+### `GET /u/[name]/badge.svg`
+
+A badge for a GitHub README with someone's level and number of fixed bugs. Public, like the profile it belongs to, and cached for an hour. `404` without a public profile.
+
+---
+
 ## Server actions
 
 Most data access uses server actions rather than HTTP. All resolve the session server-side and scope by `userId`.
+
+### Challenges: [`features/challenges/actions`](../features/challenges/actions/index.ts)
+
+| Action | Purpose |
+|---|---|
+| `saveProgress(slug, progress)` | Edits, time, test runs and the timeline |
+| `showHint(slug)` | Reveals one more hint |
+| `pinLine(slug, file, line, text)` | Checks a guess: right, near or wrong |
+| `finish(slug, progress)` | Records the fix and returns the explanation |
+| `tryAgain(slug)` | Starts over, once it has been fixed |
+| `startPractice(skill?)` | Opens a practice bug that hasn't been fixed yet |
+| `startReview(slug)` | Opens a bug from the review list as if it were new |
+| `shareChallenge(input)` / `deleteShared(id)` | Challenges made from someone's own code |
+
+### Speed rounds: [`features/speed-round/actions.ts`](../features/speed-round/actions.ts)
+
+| Action | Purpose |
+|---|---|
+| `startRound()` | Picks the bugs, starts the clock and returns the first one, without its answer |
+| `guessLine(line)` | Checks the guess, then returns the answer and the next bug. `null` once the time is up |
+
+### Account: [`features/profile/actions.ts`](../features/profile/actions.ts)
+
+| Action | Purpose |
+|---|---|
+| `publishProfile(name)` / `hideProfile()` | The public page at `/u/<name>` |
+| `deleteAccount()` | Removes the account and everything in it |
 
 ### Playgrounds — [`features/playground/actions`](../features/playground/actions/index.ts)
 

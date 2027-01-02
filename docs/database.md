@@ -34,7 +34,7 @@ The client is generated to `lib/generated/prisma` (not the default location) and
 | `image` | `String?` | Avatar URL |
 | `role` | `UserRole` | `ADMIN` \| `USER` \| `PREMIUM_USER`, defaults `USER` |
 
-Relations: `accounts`, `myPlayground`, `staredPlayground`, `chatMessages`.
+Relations: `accounts`, `myPlayground`, `staredPlayground`, `chatMessages`, `attempts`, `sharedChallenges`, `profile`.
 
 ### `Account`
 
@@ -89,6 +89,35 @@ Per-playground AI conversation.
 
 Indexed on `[playgroundId, userId, createdAt]` — the exact shape of the history query. Trimmed to the 10 most recent messages per playground on each write.
 
+### `Attempt`
+
+One person working on one challenge. The id is `<userId>:<slug>`, so there can never be two for the same pair, even without an extra index.
+
+| Fields | Notes |
+|---|---|
+| `edits`, `seconds`, `runs`, `hints`, `pins`, `found`, `done`, `events`, `chat` | The current try. "Try again" resets them |
+| `solvedAt`, `solvedSeconds`, `solvedHints`, `solvedPins` | The first fix. Never changes again, and all scores come from it |
+| `title`, `skill`, `difficulty` | Copied in, so lists and statistics don't have to load challenges |
+| `reviewAt`, `reviewStep` | When to show it again, for bugs that took a hint or a wrong guess |
+
+`edits` is JSON stored as text, because file names contain dots.
+
+### `SpeedRound`
+
+One person's speed rounds in one week, with the id `<week>:<userId>`. `best` and `bestAt` are their best that week. `bugs`, `answered`, `score`, `misses` and `startedAt` belong to the round being played, and a new round replaces them.
+
+### `SharedChallenge`
+
+A challenge made from someone's own code: the broken and the working version, the tests and the description. Only people with the link can open it.
+
+### `Profile`
+
+Exists only for people who made their results public. Its id is the name in the address, `/u/<id>`.
+
+### `RateLimit`
+
+One counter per person and action, with the time it starts over.
+
 ---
 
 ## Relationships
@@ -99,6 +128,10 @@ erDiagram
     User ||--o{ Playground : owns
     User ||--o{ StarMark : bookmarks
     User ||--o{ ChatMessage : writes
+    User ||--o{ Attempt : "works on"
+    User ||--o{ SharedChallenge : makes
+    User ||--o| Profile : publishes
+    User ||--o{ SpeedRound : plays
     Playground ||--|| TemplateFile : "file tree"
     Playground ||--o{ StarMark : "starred by"
     Playground ||--o{ ChatMessage : "conversation"
@@ -142,6 +175,32 @@ erDiagram
         string userId FK
         date   createdAt "indexed"
     }
+    Attempt {
+        string id PK "userId:slug"
+        string userId FK
+        string slug
+        bool   done
+        date   solvedAt "first fix"
+        date   reviewAt "when it comes back"
+    }
+    SharedChallenge {
+        string id PK
+        string userId FK
+        string title
+        string broken
+        string fixed
+        string tests
+    }
+    SpeedRound {
+        string id PK "week:userId"
+        string userId FK
+        int    week
+        int    best
+    }
+    Profile {
+        string id PK "name in the address"
+        string userId FK "unique"
+    }
 ```
 
 Every relation cascades from `User` and `Playground`, so deleting either cleans up completely.
@@ -155,6 +214,9 @@ Data access goes through server actions, never direct client queries:
 | Location | Responsibility |
 |---|---|
 | [`features/playground/actions`](../features/playground/actions/index.ts) | Playgrounds: create, list, delete, duplicate, save files, import from repo |
+| [`features/challenges/libs/store.ts`](../features/challenges/libs/store.ts) and [`actions`](../features/challenges/actions/index.ts) | Attempts and shared challenges |
+| [`features/speed-round`](../features/speed-round) | Speed rounds and the weekly list |
+| [`features/profile`](../features/profile) | Public profiles and account deletion |
 | [`features/ai-chat/actions`](../features/ai-chat/actions/index.ts) | Chat history |
 | [`features/auth/actions`](../features/auth/actions/index.ts) | `currentUser()` |
 
