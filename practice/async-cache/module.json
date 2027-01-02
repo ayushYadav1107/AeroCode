@@ -1,0 +1,1 @@
+{ "title": "Request cache", "about": "Remembers the answer to a slow request for a while, and shares one request between everyone asking at the same time." }

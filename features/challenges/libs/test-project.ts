@@ -1,4 +1,5 @@
 import type { Challenge, TestResult } from "../types";
+import { addRecording, RECORDER, RECORDER_FILE } from "./replay";
 
 export const RESULTS_FILE = "results.jsonl";
 
@@ -19,7 +20,7 @@ export default async function* report(events) {
 `;
 
 /** Arguments for `node`. Works without `npm install`, so a run takes about a second. */
-export function testArgs(challenge: Challenge): string[] {
+export function testArgs(challenge: Pick<Challenge, "testFile">): string[] {
   return [
     "--test-reporter=./reporter.mjs",
     `--test-reporter-destination=${RESULTS_FILE}`,
@@ -29,7 +30,7 @@ export function testArgs(challenge: Challenge): string[] {
 
 /** Every file a run needs. The tests always come from the challenge, never from the edits. */
 export function projectFiles(
-  challenge: Challenge,
+  challenge: Pick<Challenge, "files" | "testFile">,
   edits: Record<string, string>,
 ): Record<string, string> {
   return {
@@ -50,4 +51,19 @@ export function parseResults(report: string): TestResult[] {
 
 export function allPassed(tests: TestResult[], exitCode: number): boolean {
   return exitCode === 0 && tests.length > 0 && tests.every((test) => test.ok);
+}
+
+/** The same project with everything it does written down. Only runs the one test. */
+export function recordedFiles(files: Record<string, string>): Record<string, string> {
+  const recorded = Object.entries(files).map(([file, text]) => [
+    file,
+    /^(src|test)\//.test(file) ? addRecording(text, file) : text,
+  ]);
+  return { ...Object.fromEntries(recorded), [RECORDER_FILE]: RECORDER };
+}
+
+export function recordArgs(challenge: Pick<Challenge, "testFile">, testName: string): string[] {
+  const pattern = testName.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
+  // Tests inside a describe() are matched by the names around them too.
+  return ["--import", `./${RECORDER_FILE}`, "--test-name-pattern", `(^| )${pattern}$`, ...testArgs(challenge)];
 }

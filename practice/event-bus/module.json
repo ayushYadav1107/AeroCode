@@ -1,0 +1,1 @@
+{ "title": "Event bus", "about": "Lets parts of an app talk to each other. Listeners can wait for one event, or for everything under a name such as order.*" }

@@ -1,0 +1,19 @@
+{
+  "title": "The missing cent",
+  "skill": "time",
+  "difficulty": "Easy",
+  "minutes": 6,
+  "summary": "Shared bills don't always add up to the full amount.",
+  "report": "Three of us split a $10.00 taxi. The app told each of us to pay $3.33, so the driver is a cent short. With a $100 dinner for seven it was 4 cents.\n\nTwo people splitting $10.00 is fine, and so are four.",
+  "hints": [
+    "When is the sum too low? Look at what 1000 cents divided by 3 leaves over.",
+    "Every share is rounded down. How many cents does that lose altogether?",
+    "The cents left over are always fewer than the number of people, so some of them can pay one more."
+  ],
+  "explanation": "Rounding every share down loses up to a cent per person. The cents that are left over have to go somewhere, so the first few people pay one more. That way the shares always add up to the bill.",
+  "fix": {
+    "file": "src/split.js",
+    "find": "  return Array.from({ length: people }, () => share);",
+    "replace": "  const left = cents - share * people;\n  return Array.from({ length: people }, (_, index) => (index < left ? share + 1 : share));"
+  }
+}

@@ -1,5 +1,6 @@
 {
   "title": "The upload that waits forever",
+  "skill": "resource",
   "difficulty": "Hard",
   "minutes": 15,
   "summary": "On bad connections, uploads stop partway and never finish.",

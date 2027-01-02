@@ -1,5 +1,6 @@
 {
   "title": "The undo that didn't",
+  "skill": "state",
   "difficulty": "Medium",
   "minutes": 12,
   "summary": "Undo works for new columns but not for moved cards.",

@@ -1,0 +1,19 @@
+{
+  "title": "The folder next door",
+  "skill": "security",
+  "difficulty": "Medium",
+  "minutes": 12,
+  "summary": "A security test read files outside the download folder.",
+  "report": "From the security test:\n\n\"Downloads are limited to /srv/files. We tried ../../etc/passwd and it was refused, so there is a check. We could still download /srv/files-private/salaries.csv without signing in. Other folders on the server were out of reach.\"\n\nWhat makes that folder different?",
+  "hints": [
+    "Compare the two names: /srv/files and /srv/files-private. What do they have in common?",
+    "Work out the full path for ../files-private/salaries.csv, then put it through the check in isInside by hand.",
+    "A path is only inside a folder if the folder's name is followed by a slash."
+  ],
+  "explanation": "The check asked whether the path starts with /srv/files. So does /srv/files-private. Comparing paths as plain text has to include the slash after the folder's name.",
+  "fix": {
+    "file": "src/paths.js",
+    "find": "return target === folder || target.startsWith(folder);",
+    "replace": "return target === folder || target.startsWith(`${folder}/`);"
+  }
+}

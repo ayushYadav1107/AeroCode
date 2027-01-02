@@ -1,0 +1,19 @@
+{
+  "title": "Friday night shows up on Saturday",
+  "skill": "time",
+  "difficulty": "Medium",
+  "minutes": 12,
+  "summary": "Evening sales are counted for the wrong day in some shops.",
+  "report": "Our New York shop says Fridays look far too quiet and Saturdays far too busy. Every sale is in the report, but everything after 7 or 8 in the evening is counted for the next day.\n\nThe London shop has no complaints in winter. In Tokyo it's the other way round: early morning sales land on the day before. The dates printed on receipts are right everywhere.",
+  "hints": [
+    "Receipts get the date right and the report doesn't. Compare how each of them turns a time into a day.",
+    "London is fine in winter and New York is off by a few hours. Which clock does the report seem to run on?",
+    "toISOString always gives the date in UTC. There's already a function here that knows about a shop's time zone."
+  ],
+  "explanation": "toISOString gives the day in UTC, which is ahead of New York and behind Tokyo. A sale at 9 pm on Friday in New York is already Saturday in UTC. Days only mean something in a time zone, so the report has to use the shop's own, like the receipts do.",
+  "fix": {
+    "file": "src/report.js",
+    "find": "const day = new Date(sale.time).toISOString().slice(0, 10);",
+    "replace": "const day = dayIn(shop.timeZone, sale.time);"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "title": "The phone that buzzes at 3 am",
+  "skill": "logic",
+  "difficulty": "Medium",
+  "minutes": 8,
+  "summary": "Quiet hours work for an afternoon nap but not at night.",
+  "report": "I set quiet hours from 22:00 to 07:00 and my phone still buzzes all night.\n\nMy partner works nights and has quiet hours from 09:00 to 17:00. Hers work perfectly. We have the same phone and the same version of the app.",
+  "hints": [
+    "What is different about 22:00 to 07:00 compared with 09:00 to 17:00?",
+    "Put 3 in as the hour and work out both halves of the check in isQuiet by hand.",
+    "No hour is both after 22 and before 7. When the range goes past midnight, which word should join the two halves?"
+  ],
+  "explanation": "The check asked for an hour that is after the start and before the end. For 22:00 to 07:00 no hour can be both, so it was never quiet. When a range goes past midnight, an hour counts if it's after the start or before the end.",
+  "fix": {
+    "file": "src/quiet-hours.js",
+    "find": "  return hour >= from && hour < to;",
+    "replace": "  if (from > to) return hour >= from || hour < to;\n  return hour >= from && hour < to;"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "title": "The lock that only stops some people",
+  "skill": "logic",
+  "difficulty": "Easy",
+  "minutes": 5,
+  "summary": "A contract changed after it was locked for signing.",
+  "report": "We lock contracts once they go out for signing. Last week one of them changed anyway, after the lock was on.\n\nWe tried it ourselves: teammates get \"This document is locked\", as they should. The person who wrote the contract can still change it, and nothing stops them.",
+  "hints": [
+    "Who can still edit a locked document, and who can't? Find where the code tells those two people apart.",
+    "Read the condition in canEdit for an owner and a locked document. Which parts decide the answer?",
+    "&& is worked out before ||. Put in the brackets JavaScript sees and read it again."
+  ],
+  "explanation": "&& binds tighter than ||, so the condition meant \"an owner, or an editor while it's unlocked\". Owners never got as far as the lock. Brackets around the two roles make the lock apply to both.",
+  "fix": {
+    "file": "src/access.js",
+    "find": "return isOwner || isEditor && !document.locked;",
+    "replace": "return (isOwner || isEditor) && !document.locked;"
+  }
+}

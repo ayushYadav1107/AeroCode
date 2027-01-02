@@ -1,0 +1,1 @@
+{ "title": "Async helpers", "skill": "async", "about": "Runs jobs a few at a time, ignores answers that come too late, and gives up on ones that never come." }

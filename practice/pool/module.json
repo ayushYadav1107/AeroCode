@@ -1,0 +1,1 @@
+{ "title": "Connection pool", "skill": "resource", "about": "Lends out a few database connections, reuses them, and closes the ones nobody has needed for a while." }
