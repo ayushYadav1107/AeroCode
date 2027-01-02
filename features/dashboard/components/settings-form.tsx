@@ -44,8 +44,8 @@ function Row({
   control: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-6">
-      <div className="min-w-0">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <div className="min-w-48 flex-1">
         <Label className="text-sm font-medium">{label}</Label>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
@@ -85,7 +85,7 @@ export default function SettingsForm() {
     <div className="space-y-6">
       <Section
         title="Appearance"
-        description="How Aerocode looks on this device."
+        description="How AeroCode looks on this device."
       >
         <Row
           label="Theme"
@@ -114,10 +114,11 @@ export default function SettingsForm() {
         description="Applies to every playground you open in this browser."
       >
         <Row
-          label={`Font size — ${settings.fontSize}px`}
+          label={`Font size: ${settings.fontSize}px`}
           hint="Size of the code text in the editor."
           control={
             <Slider
+              aria-label="Font size"
               value={[settings.fontSize]}
               min={10}
               max={24}
@@ -138,7 +139,7 @@ export default function SettingsForm() {
                 settings.setSetting("tabSize", Number(value))
               }
             >
-              <SelectTrigger className="w-24">
+              <SelectTrigger className="w-24" aria-label="Tab size">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -157,6 +158,7 @@ export default function SettingsForm() {
           hint="Wrap long lines instead of scrolling sideways."
           control={
             <Switch
+              aria-label="Word wrap"
               checked={settings.wordWrap}
               onCheckedChange={(value) =>
                 settings.setSetting("wordWrap", value)
@@ -170,6 +172,7 @@ export default function SettingsForm() {
           hint="The code overview strip on the right edge."
           control={
             <Switch
+              aria-label="Minimap"
               checked={settings.minimap}
               onCheckedChange={(value) => settings.setSetting("minimap", value)}
             />
@@ -181,6 +184,7 @@ export default function SettingsForm() {
           hint="Show line numbers in the gutter."
           control={
             <Switch
+              aria-label="Line numbers"
               checked={settings.lineNumbers}
               onCheckedChange={(value) =>
                 settings.setSetting("lineNumbers", value)

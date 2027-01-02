@@ -1,86 +1,42 @@
 "use client";
-import TemplateSelectionModal from "@/features/dashboard/components/template-selection-modal";
-import { Button } from "@/components/ui/button"
-import { createPlayground } from "@/features/playground/actions";
-import { Plus } from 'lucide-react'
-import Image from "next/image"
+
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useState } from "react"
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import TemplateSelectionModal from "@/features/dashboard/components/template-selection-modal";
+import { createPlayground } from "@/features/playground/actions";
 
 const AddNewButton = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedTemplate, setSelectedTemplate] = useState<{
-    title: string;
-    template: "REACT" | "NEXTJS" | "EXPRESS" | "VUE" | "HONO" | "ANGULAR";
-    description?: string;
-  } | null>(null)
-  const router = useRouter()
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const router = useRouter();
 
-  const handleSubmit = async(data: {
-    title: string;
-    template: "REACT" | "NEXTJS" | "EXPRESS" | "VUE" | "HONO" | "ANGULAR";
-    description?: string;
-  }) => {
-    setSelectedTemplate(data)
-
+  const handleSubmit = async (data: Parameters<typeof createPlayground>[0]) => {
     try {
-      const res = await createPlayground(data);
-
-      if (!res?.id) {
-        toast.error("Could not create the playground. Please try again.");
-        return;
-      }
-
-      toast.success("Playground created successfully");
-      setIsModalOpen(false)
-
-      router.refresh()
-      router.push(`/playground/${res.id}`)
+      const playground = await createPlayground(data);
+      if (!playground?.id) throw new Error("The server did not return a playground");
+      setIsModalOpen(false);
+      router.push(`/playground/${playground.id}`);
     } catch (error) {
       console.error("Error creating playground:", error);
       toast.error("Could not create the playground. Please try again.");
     }
-  }
+  };
 
   return (
     <>
-      <div
-        onClick={() => setIsModalOpen(true)}
-        className="group px-6 py-6 flex flex-row justify-between items-center border rounded-lg bg-muted cursor-pointer transition-all duration-300 ease-in-out hover:bg-background hover:border-[#E93F3F] hover:scale-[1.02] shadow-[0_2px_10px_rgba(0,0,0,0.08)] hover:shadow-[0_10px_30px_rgba(233,63,63,0.15)]"
-      >
-        <div className="flex flex-row justify-center items-start gap-4">
-          <Button
-            variant={"outline"}
-            className="flex justify-center items-center bg-white group-hover:bg-[#fff8f8] group-hover:border-[#E93F3F] group-hover:text-[#E93F3F] transition-colors duration-300"
-            size={"icon"}
-          >
-            <Plus size={30} className="transition-transform duration-300 group-hover:rotate-90" />
-          </Button>
-          <div className="flex flex-col">
-            <h1 className="text-xl font-bold text-[#e93f3f]">Add New</h1>
-            <p className="text-sm text-muted-foreground max-w-[220px]">Create a new playground</p>
-          </div>
-        </div>
-
-        <div className="relative overflow-hidden">
-          <Image
-            src={"/add-new.svg"}
-            alt="Create new playground"
-            width={150}
-            height={150}
-            className="transition-transform duration-300 group-hover:scale-110"
-          />
-        </div>
-      </div>
-      
-      <TemplateSelectionModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+      <Button variant="brand" size="lg" className="px-4" onClick={() => setIsModalOpen(true)}>
+        <Plus />
+        New playground
+      </Button>
+      <TemplateSelectionModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
         onSubmit={handleSubmit}
       />
     </>
-  )
-}
+  );
+};
 
-export default AddNewButton
+export default AddNewButton;
