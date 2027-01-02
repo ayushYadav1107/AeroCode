@@ -26,8 +26,12 @@ model User {
 
   staredPlayground StarMark[]
   chatMessages     ChatMessage[]
-  createdAt        DateTime   @default(now())
-  updatedAt        DateTime   @updatedAt
+  attempts         Attempt[]
+  sharedChallenges SharedChallenge[]
+  speedRounds      SpeedRound[]
+  profile          Profile?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 }
 
 model Account {
@@ -106,4 +110,102 @@ model TemplateFile {
   updatedAt    DateTime   @updatedAt
   playgroundId String     @unique
   playground   Playground @relation(fields: [playgroundId], references: [id], onDelete: Cascade)
+}
+
+// One person working on one challenge.
+model Attempt {
+  // "<userId>:<slug>", which makes a second row for the same pair impossible
+  id         String @id @map("_id")
+  userId     String
+  slug       String
+  title      String
+  skill      String
+  difficulty String
+
+  // The current try. "Start over" resets all of these.
+  edits     String   @default("{}") // JSON as text, because file names contain dots
+  seconds   Int      @default(0)
+  runs      Int      @default(0)
+  hints     Int      @default(0)
+  pins      Int      @default(0)
+  found     Boolean  @default(false) // the right line has been pinned
+  done      Boolean  @default(false)
+  events    Json     @default("[]")
+  chat      Json     @default("[]")
+  startedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // The first time it was fixed. Starting over never changes these.
+  solvedAt      DateTime?
+  solvedSeconds Int?
+  solvedHints   Int?
+  solvedPins    Int? // guesses needed to pin the line, or null if it never was
+
+  // When to look at it again, for bugs that took a hint or a wrong guess.
+  reviewAt   DateTime?
+  reviewStep Int       @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, solvedAt])
+  @@index([userId, reviewAt])
+  @@index([slug])
+}
+
+// One person's speed rounds in one week: their best, and the one they are playing now.
+model SpeedRound {
+  id     String   @id @map("_id") // "<week>:<userId>"
+  userId String
+  week   Int
+  best   Int      @default(0)
+  bestAt DateTime @default(now())
+
+  // A new round replaces these.
+  bugs      String[]
+  answered  Int      @default(0)
+  score     Int      @default(0)
+  misses    Int      @default(0)
+  startedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([week, best])
+  @@index([userId, startedAt])
+}
+
+// A challenge someone made from their own code. Only people with the link see it.
+model SharedChallenge {
+  id          String   @id @default(cuid()) @map("_id")
+  userId      String
+  title       String
+  report      String
+  explanation String
+  skill       String
+  difficulty  String
+  fileName    String
+  testName    String
+  broken      String
+  fixed       String
+  tests       String
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Exists only for people who chose to make their results public.
+model Profile {
+  id        String   @id @map("_id") // the name in the address: /u/<id>
+  userId    String   @unique
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// "<action>:<userId>" and how often it happened since the window began.
+model RateLimit {
+  id      String   @id @map("_id")
+  count   Int
+  resetAt DateTime
 }

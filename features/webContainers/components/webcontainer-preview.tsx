@@ -1,5 +1,5 @@
 "use client";
-import { TemplateFolder } from "@/features/playground/libs/path-to-json";
+import type { TemplateFolder } from "@/features/playground/types";
 import { WebContainer, type WebContainerProcess } from "@webcontainer/api";
 import React, { useEffect, useRef, useState } from "react";
 
@@ -456,7 +456,6 @@ const WebContainerPreview = ({
         <TerminalPanel
           ref={terminalRef}
           webContainerInstance={instance}
-          theme="dark"
           className="h-full rounded-lg border bg-background overflow-hidden"
         />
       </ResizablePanel>

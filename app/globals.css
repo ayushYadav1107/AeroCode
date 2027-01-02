@@ -7,8 +7,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-pass: var(--pass);
+  --color-now: var(--now);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,6 +50,16 @@
 
 :root {
   --radius: 0.625rem;
+  /* Red means "this is where it's wrong", green means "the tests pass". The ink
+     version is for text and icons, the plain one for filled areas under white text. */
+  --brand: #d92d33;
+  --brand-ink: #cf2a30;
+  --pass: #15803d;
+  /* The step being replayed, in the yellow debuggers have always used. */
+  --now: #eab308;
+  --code-keyword: #8b2f8f;
+  --code-string: #944800;
+  --code-number: #0b5cad;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -57,13 +71,13 @@
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
   --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
+  --muted-foreground: oklch(0.52 0.016 285.938);
   --accent: oklch(0.967 0.001 286.375);
   --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.52 0.21 27);
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
+  --ring: oklch(0.63 0.2 24);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -80,6 +94,11 @@
 }
 
 .dark {
+  --brand-ink: #ff6b66;
+  --pass: #4ade80;
+  --code-keyword: #d99be0;
+  --code-string: #e5a672;
+  --code-number: #86b8f0;
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);
@@ -97,7 +116,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
+  --ring: oklch(0.63 0.2 24);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -123,29 +142,63 @@
   html {
     @apply font-sans;
   }
-}
-
-@keyframes aero-float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(20px, -30px) scale(1.08); }
+  /* Ligatures turn <= and !== into single symbols, which hides the very thing to look for. */
+  code, pre, .font-mono {
+    font-variant-ligatures: none;
+  }
 }
 
 @keyframes aero-rise {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.aero-orb {
-  animation: aero-float 14s ease-in-out infinite;
+@keyframes aero-peek {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 
 .aero-rise {
-  animation: aero-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: aero-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* The monkey pops up from behind whatever it is about to break. */
+.aero-peek {
+  animation: aero-peek 0.7s 0.3s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.code-keyword { color: var(--code-keyword); }
+.code-string { color: var(--code-string); }
+.code-number { color: var(--code-number); }
+.code-comment { color: var(--muted-foreground); }
+
+/* All drawn by Monaco: the line someone pinned, and the one being replayed. */
+.pinned-line {
+  background: color-mix(in oklab, var(--brand) 22%, transparent);
+  box-shadow: inset 3px 0 var(--brand);
+}
+.now-line {
+  background: color-mix(in oklab, var(--now) 22%, transparent);
+  box-shadow: inset 3px 0 var(--now);
+}
+.now-values {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+/* Lines that ran at least once. */
+.ran-line {
+  margin-left: 5px;
+  width: 3px !important;
+  background: color-mix(in oklab, var(--now) 55%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aero-orb,
-  .aero-rise {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -4,289 +4,166 @@
 
 # AeroCode
 
-### Vibe code with intelligence
+### Get good at finding out what's wrong
 
-**A full development environment in your browser, with an AI assistant that knows what you are working on.**
+AI writes more of our code every year. Somebody still has to work out why it broke.<br/>
+AeroCode is where you practise that, on small projects with one hidden bug each.
 
-Spin up a React, Next.js, Vue, Angular, Express or Hono project — or import a GitHub repo — then edit, install and run it entirely in a browser tab.
+### [Try it at aerocode-ebon.vercel.app](https://aerocode-ebon.vercel.app/)
 
-<br/>
+The home page has three bugs to find without signing in, and the [field guide](https://aerocode-ebon.vercel.app/guide) has eight more.
 
-### 🚀 [**Try the live app → aerocode-ebon.vercel.app**](https://aerocode-ebon.vercel.app/)
+[![CI](https://github.com/ayushYadav1107/aerocode/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushYadav1107/aerocode/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-555555)
 
-Sign in with Google or GitHub. No install needed.
-
-<br/>
-
-![Live](https://img.shields.io/badge/Live-aerocode--ebon.vercel.app-E93F3F?style=for-the-badge&logo=vercel&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=next.js&logoColor=white)
-![React](https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-![Groq](https://img.shields.io/badge/Groq_AI-F55036?style=for-the-badge&logo=lightning&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-E93F3F?style=for-the-badge)
-
-<br/>
-
-**[Architecture](docs/architecture.md)** · **[Setup](docs/setup.md)** · **[Deployment](docs/deployment.md)** · **[AI](docs/ai-integration.md)** · **[Database](docs/database.md)** · **[API](docs/api-reference.md)**
+**[Case study](docs/case-study.md)** · **[Architecture](docs/architecture.md)** · **[Setup](docs/setup.md)** · **[Deployment](docs/deployment.md)** · **[AI](docs/ai-integration.md)** · **[Database](docs/database.md)** · **[API](docs/api-reference.md)**
 
 </div>
 
-<br/>
+![The home page, with a bug to find](docs/images/home.png)
 
-<div align="center">
-  <img src="docs/images/home.png" alt="AeroCode landing page" width="100%" />
-</div>
+## How it works
 
----
+1. **Read the bug report.** It says what people see, not what's wrong with the code.
+2. **Pin the line.** You commit to a theory before you change anything, and the server checks your guess. That measures how well you diagnose, which passing tests can't.
+3. **Fix it.** Step through the failing test, forwards and backwards, to see where it goes wrong. Each challenge is a real Node project with tests and a terminal, running in your browser.
+4. **Get a debrief.** Your fix next to the original one, and every step you took to get there.
 
-## ✨ What it does
+![A challenge with the right line pinned and two tests failing](docs/images/challenge.png)
 
-<table>
-<tr>
-<td width="50%" valign="top">
+![The debrief: what went wrong, the original fix and a timeline](docs/images/debrief.png)
 
-### 🚀 Real runtime, no server
-Projects boot in-browser through [WebContainers](https://webcontainers.io/). `npm install` and dev servers run in the tab — your code never executes on a server.
+There are 24 hand-written challenges across eight kinds of bug: conditions, boundaries, data shapes, state, async, numbers and dates, leaks, and security.
 
-</td>
-<td width="50%" valign="top">
+## Go back to where it went wrong
 
-### 🤖 AI that reads your file
-`Ctrl+Space` for inline completion, `Tab` to accept. The chat panel knows which file you have open and can insert its answers straight into the editor.
+Any test can be replayed line by line, in both directions. Every variable shows what it was at that moment, and one click takes you to the line that gave it that value.
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+![A replay: the line about to run, the value of every variable, and a timeline of all the calls](docs/images/replay.png)
 
-### 📝 The VS Code editor
-Monaco, with custom `modern-light` and `modern-dark` themes that follow the app theme live.
+There is no debugger inside a browser tab, so the code records itself: each line is rewritten to note where it is and what every variable holds. [How that works](docs/architecture.md#replay).
 
-</td>
-<td width="50%" valign="top">
+## It doesn't run out of bugs
 
-### 🐙 Import from GitHub
-Paste any public repository URL and it becomes a playground — binaries, lockfiles and `node_modules` filtered out.
+The monkey in the logo has a job. It reads working code as a syntax tree, makes one small change a person could have made, and runs the tests. A change that no test notices is thrown away, and so is one that breaks everything.
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+| | |
+|---|---|
+| Practice modules | 18 |
+| Changes tried | 323 |
+| Kept, because the tests catch them | 274 |
 
-### 🗂️ Six starter templates
-React, Next.js, Vue, Angular, Express and Hono, scanned from disk into the editor's file tree.
+That gives everyone the same **daily bug**, and **unlimited practice** on whichever kind gets past you most. CI plants all 323 again on every push to make sure the list is still right.
 
-</td>
-<td width="50%" valign="top">
+**Speed rounds** use the same bugs: three minutes, three misses, find as many as you can. They only need a screen to tap on, so they work on a phone. The server picks the bugs, checks each guess and keeps the time, which makes the weekly list fair.
 
-### 💾 Conversations that persist
-Chat history is stored per playground and scoped per user, so it survives reloads and follows you across devices.
+![A speed round on a phone](docs/images/speed-round.png)
 
-</td>
-</tr>
-</table>
+## Use your own code
 
----
+Paste a file and its tests, or the bug that took your team down last week. You get a link to send to a teammate or someone you're interviewing, and you see how each of them tracked it down.
 
-## 📸 Screenshots
+![Bugs found in someone's own code, with the number of tests each one fails](docs/images/create.png)
 
-### The editor
-Monaco on the left. On the right, a WebContainer boots the project — mounting files and running `npm install` in the tab — with a live terminal underneath. The preview appears here once the dev server starts.
+## See what gets past you
 
-![Editor with WebContainer booting and terminal](docs/images/editor.png)
+Your dashboard shows which kinds of bug you spot at once and which ones you circle around, and suggests what to do next. Bugs that got past you come back after 2, 7 and 21 days. You can publish a profile to link from a CV, with a badge for your GitHub README. It's private until you turn it on.
 
-### Dashboard
-Start a playground from a template or import a GitHub repository, then manage everything you have built.
+![A public profile with strengths by kind of bug](docs/images/profile.png)
 
-![Dashboard](docs/images/dashboard.png)
+## Build things too
 
-### AI assistant
-Chat, Review, Fix and Optimize modes in a side panel that tracks the file you have open — note *"Working on package.json"*. Replies render as rich code blocks with **Insert into editor**, copy, download and run.
+Playgrounds are full projects in the same editor: React, Next.js, Vue, Angular, Express or Hono, or any public GitHub repository. They come with a live preview, real shells, AI suggestions as you type, and a chat that reads the file you have open.
 
-![AI chat panel](docs/images/ai-chat.png)
+![An Express playground with its preview and terminal](docs/images/editor.png)
 
-### Playground welcome
-Walkthroughs, fuzzy file search and keyboard shortcuts, before you open a file.
-
-![Playground welcome screen](docs/images/playground-welcome.png)
-
-<table>
-<tr>
-<td width="50%" valign="top" align="center">
-
-**Light mode**<br/>
-<img src="docs/images/home-light.png" alt="Light mode" width="100%" />
-
-</td>
-<td width="50%" valign="top" align="center">
-
-**Sign in**<br/>
-<img src="docs/images/sign-in.png" alt="Sign in" width="100%" />
-
-</td>
-</tr>
-</table>
-
-<details>
-<summary><b>More — the built-in guide and mobile layout</b></summary>
-<br/>
-
-![Guide section](docs/images/guide.png)
-
-<div align="center">
-  <img src="docs/images/home-mobile.png" alt="Mobile layout" width="300" />
-</div>
-
-</details>
-
----
-
-## 🏗️ How it works
+## Under the hood
 
 ```mermaid
 flowchart LR
-    subgraph browser["🌐 Browser"]
-        direction TB
-        Editor["Monaco Editor"]
-        Chat["AI Chat Panel"]
-        WC["WebContainer<br/><i>runs your project</i>"]
+    subgraph browser["Browser"]
+        Editor["Monaco editor"]
+        WC["WebContainer<br/><i>runs the code and tests</i>"]
     end
-
-    subgraph server["▲ Next.js"]
-        direction TB
-        Auth["middleware<br/><i>deny by default</i>"]
-        Routes["API Routes +<br/>Server Actions"]
+    subgraph server["Next.js"]
+        Actions["Server actions<br/><i>hints, guesses, scores</i>"]
+        AI["AI routes<br/><i>streamed, rate limited</i>"]
     end
+    Files[/"challenges/ and practice/"/]
+    Mongo[("MongoDB")]
+    Groq["Groq"]
 
-    subgraph cloud["☁️ Services"]
-        direction TB
-        Groq["Groq AI"]
-        GitHub["GitHub API"]
-        Mongo[("MongoDB")]
-    end
-
-    Editor & Chat --> Auth --> Routes
-    Routes --> Groq & GitHub & Mongo
-    Routes -- "file tree" --> WC
-    WC -. "live preview" .-> Editor
-
-    classDef b fill:#1e1b4b,stroke:#6366f1,color:#e0e7ff
-    classDef s fill:#111827,stroke:#6b7280,color:#f3f4f6
-    classDef c fill:#422006,stroke:#f59e0b,color:#fef3c7
-    class Editor,Chat,WC b
-    class Auth,Routes s
-    class Groq,GitHub,Mongo c
+    Editor --> WC
+    Editor --> Actions & AI
+    Files --> Actions
+    Actions --> Mongo
+    AI --> Groq
 ```
 
-Full diagrams, request flows and design trade-offs live in **[docs/architecture.md](docs/architecture.md)**.
+- **No code runs on the server.** Node runs in the visitor's tab, so strangers' code costs nothing and can't reach anyone else.
+- **Answers stay on the server.** Hints arrive one at a time and the explanation only after the fix.
+- **Every challenge is proven.** `npm test` plays all 24, once broken, once fixed and once recorded.
 
----
+More in [Architecture](docs/architecture.md), and the reasoning behind it in the [case study](docs/case-study.md).
 
-## ⚡ Quick start
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router, React Compiler), React 19, TypeScript |
+| Interface | Tailwind CSS 4, shadcn/ui, Monaco, xterm.js |
+| Running code | WebContainers, `node:test`, acorn |
+| Data | MongoDB Atlas with Prisma |
+| Sign-in | Auth.js with GitHub and Google |
+| AI | Groq (`openai/gpt-oss-120b`) |
+
+## Run it yourself
 
 ```bash
 git clone https://github.com/ayushYadav1107/aerocode.git
 cd aerocode
-
-npm install              # also runs `prisma generate`
+npm install
 cp .env.example .env     # then fill in the values
-npx prisma db push       # create collections + indexes
+npx prisma db push       # creates the collections and indexes
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+You need Node 22.18 or newer, a MongoDB connection string, GitHub and Google sign-in credentials, and a free [Groq key](https://console.groq.com/keys). [Setup](docs/setup.md) explains each one.
 
-You will need a MongoDB connection string, Google and GitHub OAuth credentials, and a free [Groq API key](https://console.groq.com/keys). Every variable is documented in **[docs/setup.md](docs/setup.md)**.
-
----
-
-## 🌐 Deployment
-
-AeroCode is deployed on Vercel's free tier at **<https://aerocode-ebon.vercel.app>**, backed by MongoDB Atlas and the Groq API.
-
-OAuth callbacks registered with each provider:
-
-| Provider | Callback URL |
+| Command | What it does |
 |---|---|
-| GitHub | `https://aerocode-ebon.vercel.app/api/auth/callback/github` |
-| Google | `https://aerocode-ebon.vercel.app/api/auth/callback/google` |
-
-> [!IMPORTANT]
-> Sign in from `aerocode-ebon.vercel.app`, not from a deployment-specific URL like `aerocode-<hash>-<team>.vercel.app`. Vercel gives every build its own unique URL, and OAuth callbacks are matched exactly, so signing in from one of those fails with `redirect_uri_mismatch`.
-
-Step-by-step instructions, environment variables and the build gotchas are in **[docs/deployment.md](docs/deployment.md)**.
-
----
-
-## 🧱 Stack
-
-| Layer | Choice |
-|---|---|
-| **Framework** | Next.js 16 — App Router, Turbopack, React Compiler |
-| **UI** | React 19, Tailwind CSS v4, shadcn/ui, next-themes |
-| **Editor** | Monaco via `@monaco-editor/react` |
-| **Runtime** | WebContainers + xterm.js |
-| **Auth** | Auth.js (NextAuth v5) — Google + GitHub OAuth, JWT sessions |
-| **Data** | MongoDB Atlas via Prisma |
-| **AI** | Groq (`openai/gpt-oss-120b`), OpenAI-compatible API |
-| **State** | Zustand |
-
----
-
-## 📚 Documentation
-
-| Doc | What's inside |
-|---|---|
-| **[Architecture](docs/architecture.md)** | System diagrams, auth flow, the playground lifecycle, why WebContainers need special headers |
-| **[Setup](docs/setup.md)** | Local install, every environment variable, OAuth configuration, troubleshooting |
-| **[Deployment](docs/deployment.md)** | Deploying free on Vercel, the live URL, and the gotchas that break the build or sign-in |
-| **[AI integration](docs/ai-integration.md)** | The Groq client, both AI routes, and the code-fence normalizer |
-| **[Database](docs/database.md)** | Prisma schema, ER diagram, and how file trees are stored |
-| **[API reference](docs/api-reference.md)** | Every route, its payload, and its failure modes |
-
----
-
-## 🛠️ Scripts
-
-```bash
-npm run dev     # dev server (Turbopack)
-npm run build   # production build — type-checks the whole project
-npm start       # serve the production build
-npm run lint    # eslint
-
-node --test app/api/chat/normalize-code-fences.test.ts
-node --test app/api/github-import/repo-tree.test.ts
-```
-
----
-
-## 📁 Project layout
+| `npm run dev` | Starts the development server |
+| `npm test` | Runs the tests and plays every challenge |
+| `npm run practice:build` | Plants every practice bug again and updates the list |
+| `npm run lint` | Fails on any error or warning |
+| `npm run build` | Makes a production build and checks the types |
 
 ```
-app/                     routes and API handlers
-├── api/chat/            AI chat + code-fence normalizer
-├── api/code-suggestion/ inline editor completions
-├── api/github-import/   repo → playground conversion
-└── api/template/[id]/   reads a starter template off disk
-
-features/                feature-scoped UI, hooks and server actions
-├── ai-chat/             chat panel, code blocks, persistence
-├── playground/          editor, file tree, playground actions
-├── webContainers/       in-browser runtime + terminal
-├── auth/                session helpers and user menu
-└── dashboard/           sidebar, project table, import dialog
-
-lib/                     prisma client, groq client, utils
-prisma/                  schema
-Aerocode-starters/       project templates copied into new playgrounds
-docs/                    documentation and screenshots
+app/                 pages and API routes
+features/
+  challenges/        the trainer: bug engine, test runner, replay, workspace, scores
+  speed-round/       three-minute rounds and the weekly list
+  guide/             how to recognise and track down each kind of bug
+  playground/        the editor, file tree and saving
+  webContainers/     Node in the browser, previews and terminals
+  ai-chat/           the playground's chat
+  profile/           public profiles and account deletion
+challenges/          24 broken projects with their tests and fixes
+practice/            18 working modules the monkey gets to break
+Aerocode-starters/   templates for playgrounds
 ```
 
----
+## Where this is going
 
-## 📄 License
+None of these exist yet:
+
+- **Results you can rely on.** Tests run in the browser today, so a result is only as honest as the person. Running the final fix again in a sandbox on the server would make them good enough for hiring decisions.
+- **Bugs from your own history.** Every commit that fixes a bug and adds a test is a ready-made challenge.
+- **Teams.** Shared sets of challenges, and a view of which kinds of bug get past the whole team.
+- **More languages.** The engine only needs a parser and a test runner for each one.
+
+## License
 
 [MIT](LICENSE) © Ayush Yadav

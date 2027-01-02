@@ -1,0 +1,19 @@
+{
+  "title": "The month nobody paid",
+  "skill": "time",
+  "difficulty": "Medium",
+  "minutes": 10,
+  "summary": "Some subscribers are never billed in February.",
+  "report": "Finance noticed that a handful of monthly subscribers were not charged at all in February. The same people were then charged twice in March.\n\nEveryone else was billed on the right day. All of the affected accounts signed up at the end of January.",
+  "hints": [
+    "Work out by hand when someone who joined on January 31 should pay in February.",
+    "Look at addMonths. What does JavaScript do when you ask a Date for February 31?",
+    "If the day changed after moving the month, the date rolled over. setUTCDate(0) goes back to the last day of the previous month."
+  ],
+  "explanation": "Moving January 31 forward one month asks for February 31. JavaScript doesn't raise an error for that. It rolls the extra days over, so the renewal landed on March 3. The fix is to notice the rollover and step back to the last day of the month you wanted.",
+  "fix": {
+    "file": "src/dates.js",
+    "find": "  result.setUTCMonth(result.getUTCMonth() + count);",
+    "replace": "  const day = result.getUTCDate();\n  result.setUTCMonth(result.getUTCMonth() + count);\n  if (result.getUTCDate() !== day) result.setUTCDate(0);"
+  }
+}

@@ -50,11 +50,23 @@ Add every variable from your `.env` in **Settings → Environment Variables**:
 | `GOOGLE_ID` / `GOOGLE_SECRET` | Same |
 | `GROQ_API_KEY` | Same free key |
 
-### 4. Let Atlas accept Vercel
+The site's public address comes from Vercel. Set `NEXT_PUBLIC_APP_URL` only if you host it somewhere else.
+
+### 4. Create the indexes
+
+Run this once from your computer, and again whenever `prisma/schema.prisma` changes. It only adds things.
+
+```bash
+npx prisma db push
+```
+
+The app works without it, but gets slower as data grows.
+
+### 5. Let Atlas accept Vercel
 
 Vercel's serverless functions do not have static IPs. In Atlas → **Network Access**, allow `0.0.0.0/0`, or connections will time out.
 
-### 5. Deploy, then fix the OAuth callbacks
+### 6. Deploy, then fix the OAuth callbacks
 
 Deploy once to get your domain (`your-app.vercel.app`; this project's is `aerocode-ebon.vercel.app`), then register the production callbacks — **sign-in fails until you do**:
 
@@ -75,7 +87,7 @@ Keep the `localhost:3000` entries so local development keeps working.
 >
 > Register the **stable** domain, and sign in from it. This project's live domain is `aerocode-ebon.vercel.app`. See [Sign-in fails with `redirect_uri_mismatch`](#sign-in-fails-with-redirect_uri_mismatch).
 
-### 6. Redeploy
+### 7. Redeploy
 
 Environment variables are baked in at build time, so redeploy after adding them.
 
@@ -85,21 +97,22 @@ Environment variables are baked in at build time, so redeploy after adding them.
 
 Six things in this project will break a deployment if they are changed or removed. They are all handled already — this is so you know why the config looks the way it does.
 
-### Templates must be force-included in the bundle
+### Templates and challenges must be force-included in the bundle
 
-`/api/template/[id]` reads `Aerocode-starters/` with a path built at runtime (`path.join(process.cwd(), templatePath)`). Vercel's file tracer only bundles files it can see statically, so it would ship the function without the templates and "Create playground" would fail in production while everything else worked.
+`/api/template/[id]` reads `Aerocode-starters/` with a path built at runtime, and so do the pages that read `challenges/` and `practice/`. Vercel's file tracer only bundles files it can see statically, so it would ship the functions without them and they would fail in production while everything else worked.
 
 [`next.config.ts`](../next.config.ts) fixes this:
 
 ```ts
 outputFileTracingIncludes: {
   "/api/template/[id]": ["./Aerocode-starters/**/*"],
+  "/*": ["./challenges/**/*", "./practice/**/*"],
 }
 ```
 
 The directory is ~11 MB with no `node_modules`, well under Vercel's 250 MB function limit.
 
-> The build prints an "Encountered unexpected file in NFT list" warning about this route. That warning is the tracer telling you it saw dynamic `fs` access — it is expected here, and the include above is the answer to it.
+> The build prints an "Encountered unexpected file in NFT list" warning. Prisma's generated client and the reads above use paths the tracer can't follow. It is expected, and the include above is the answer to it.
 
 ### `trustHost` must be set on **both** NextAuth instances
 
@@ -145,12 +158,12 @@ The Prisma client is generated into `lib/generated/prisma`, which is not committ
 
 ## Verifying a deploy
 
-1. Landing page loads and the guide renders.
-2. `/dashboard` redirects to sign-in when signed out.
+1. `/api/health` answers `{ "ok": true }`. This covers `DATABASE_URL`.
+2. `/challenges` asks you to sign in when signed out, and brings you back afterwards.
 3. Sign in with both providers.
-4. Create a playground from a template — this exercises the file-tracing fix.
-5. Open the AI chat and send a message — this exercises `GROQ_API_KEY`.
-6. Check the preview pane boots — this exercises the COOP/COEP headers.
+4. Open a challenge and wait for the first test results. This covers the COOP/COEP headers and the bundled challenges.
+5. Ask the coach something. This covers `GROQ_API_KEY`.
+6. Create a playground from a template and wait for the preview. This covers the bundled templates.
 
 ---
 

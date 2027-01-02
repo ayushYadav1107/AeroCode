@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-How the assistant works: one shared client, two routes, and a formatting safety net.
+One client, one limit per person, and four places that use it.
 
 ---
 
@@ -13,8 +13,11 @@ AeroCode uses **Groq**, which serves open models behind an OpenAI-compatible API
 The client is a plain `fetch` in [`lib/groq.ts`](../lib/groq.ts) rather than an SDK, since the endpoint is one POST.
 
 ```ts
-groqChat(messages, { temperature?, maxTokens? }) => Promise<string>
+groqChat(messages, { temperature?, maxTokens? })    // the whole answer
+groqStream(messages, { temperature?, maxTokens? })  // piece by piece
 ```
+
+[`streamAnswer()`](../lib/stream-answer.ts) turns the second into a plain-text response, and [`readAnswer()`](../lib/read-answer.ts) reads it in the browser. It waits for the first piece before it answers, so a failure can still become a proper error.
 
 | Setting | Default |
 |---|---|
@@ -27,45 +30,42 @@ groqChat(messages, { temperature?, maxTokens? }) => Promise<string>
 > curl -s https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY"
 > ```
 
-### Errors are specific on purpose
+### Errors
 
-`groqChat` translates failures into messages a user can act on, rather than a generic 500:
+`AIError` messages are written for the person using the app, so routes show them as they are. What Groq really said goes to the server log only.
 
-| Condition | Message |
-|---|---|
-| No key | "GROQ_API_KEY is not set. Get a free key at…" |
-| 401 | "GROQ_API_KEY is invalid…" |
-| 429 | "Groq's free-tier rate limit was hit. Wait a moment…" |
-| Timeout | "Groq took longer than Ns to respond." |
+### Limits
 
-The chat panel renders the reason it gets back, so a failure tells you what to fix.
+Every AI route counts against the same allowance: 30 requests in 10 minutes, and 100 for suggestions as you type. [`rate-limit.ts`](../lib/rate-limit.ts) keeps one counter per person in the database, because serverless functions don't share memory. It is increased atomically: of 36 requests sent at the same moment, exactly 30 get through.
 
 ---
 
-## Chat — `/api/chat`
+## The coach: `/api/coach`
 
-Conversational assistant, used by the side panel.
+Helps with a challenge without solving it.
 
-**Request**
-```jsonc
-{
-  "message": "string",
-  "history": [{ "role": "user" | "assistant", "content": "string" }],
-  "language": "python",          // optional, from the open file
-  "action": "enhance"            // optional — prompt-enhancement mode
-}
-```
+It gets the bug report, the code as it is right now, the latest test results **and the answer**, with instructions never to reveal it. Knowing the answer is what lets it tell someone that their theory is wrong.
 
-**Response**
-```jsonc
-{ "response": "markdown string", "timestamp": "ISO" }
-```
+Asking is saved before the answer arrives, so closing the tab doesn't avoid the cost of one hint.
 
-The route prepends a system prompt with strict formatting rules, sends the last 10 history messages for context, and passes the reply through the normalizer below.
+> [!NOTE]
+> Instructions can be talked around in the end. Nothing depends on them: anyone determined enough only spoils their own practice.
+
+---
+
+## Drafts: `/api/draft`
+
+Writes a first version of two things on the create page: tests for someone's code, and a bug report that doesn't give the cause away. Drafted tests have to pass against the working code before they can be used, so a wrong one never gets through.
+
+---
+
+## The playground chat: `/api/chat`
+
+Sends the question, up to ten earlier messages and the open file, along with anything attached. Answers arrive as they are written.
 
 ### The code-fence normalizer
 
-[`normalize-code-fences.ts`](../app/api/chat/normalize-code-fences.ts) exists because language models sometimes return code with no ``` fence, or a fence with no language tag. Either case renders as plain prose in react-markdown, which means the chat panel never mounts its code-block component — so you lose syntax highlighting and the **Insert into editor** button.
+[`normalize-code-fences.ts`](../features/ai-chat/normalize-code-fences.ts) exists because language models sometimes return code with no ``` fence, or a fence with no language tag. Either case renders as plain prose in react-markdown, which means the chat panel never mounts its code-block component — so you lose syntax highlighting and the **Insert** button.
 
 It repairs two cases:
 
@@ -81,7 +81,7 @@ flowchart TD
     Ratio -- yes --> Wrap["📦 wrap whole reply<br/>in a fenced block"]
     Ratio -- no --> Prose["✅ leave as prose"]
 
-    Keep & AddLang & Wrap & Prose --> Out(["Rendered with<br/>Insert · Copy · Run"])
+    Keep & AddLang & Wrap & Prose --> Out(["Rendered with<br/>Copy and Insert"])
 
     classDef ok fill:#052e16,stroke:#22c55e,color:#dcfce7
     classDef fix fill:#422006,stroke:#f59e0b,color:#fef3c7
@@ -104,34 +104,18 @@ Covered by `normalize-code-fences.test.ts`, including the prose boundary.
 
 ---
 
-## Inline completion — `/api/code-suggestion`
+## Suggestions as you type: `/api/code-suggestion`
 
-Powers `Ctrl+Space` in the editor.
+Registered with Monaco as an inline completion provider in [`inline-suggestions.ts`](../features/playground/libs/inline-suggestions.ts). Monaco already handles the ghost text and the keys, and cancels a request when you carry on typing.
 
-**Request**
-```jsonc
-{
-  "fileContent": "string",
-  "cursorLine": 0,
-  "cursorColumn": 0,
-  "suggestionType": "completion",
-  "fileName": "index.ts"
-}
-```
-
-Before prompting, the route analyses context locally — language, framework, 10 lines either side of the cursor, whether you're inside a function or class, whether you're after a comment, and which incomplete patterns sit before the cursor (`if (`, `=>`, an open brace, and so on). That analysis goes into the prompt so the completion fits where it lands.
-
-The reply is stripped of fences and any `|CURSOR|` marker before being handed to Monaco. If anything fails it returns `// AI suggestion unavailable` rather than throwing, so a dropped request never interrupts typing.
-
-### In the editor
-
-| Key | Action |
+| Key | What it does |
 |---|---|
-| `Ctrl+Space` | Request a suggestion |
-| `Tab` | Accept |
-| `Esc` | Dismiss |
+| (pause) | Asks after 600 ms without typing |
+| `Ctrl+Space` | Asks right away |
+| `Tab` | Accepts |
+| `Esc` | Dismisses |
 
-Suggestions render as Monaco inline completions (ghost text). The AI toggle in the toolbar disables the whole path.
+Before asking, the route looks at the code around the cursor: the language, the framework, ten lines either side, and whether it is inside a function or a class. If anything fails it returns an empty suggestion, so typing is never interrupted.
 
 ---
 
@@ -156,7 +140,7 @@ Every query is scoped by `userId` as well as `playgroundId`, so one user cannot 
 
 ## Changing provider
 
-Because everything funnels through `groqChat`, swapping providers means editing one file. Any OpenAI-compatible endpoint (OpenAI, OpenRouter, Together, a local Ollama with its compat layer) needs only a different base URL, key and model.
+Everything goes through [`lib/groq.ts`](../lib/groq.ts), so swapping providers means editing one file. Any OpenAI-compatible endpoint (OpenAI, OpenRouter, Together, a local Ollama with its compat layer) needs only a different base URL, key and model.
 
 ---
 

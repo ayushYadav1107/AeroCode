@@ -1,83 +1,62 @@
-import React from "react";
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Bot, Play, Terminal } from "lucide-react";
-import SignInFormClient from "@/features/auth/components/signin-form-client";
+import { redirect } from "next/navigation";
+import { Monkey } from "@/components/monkey";
+import { currentUser } from "@/features/auth/actions";
+import { SignInButtons } from "@/features/auth/components/signin-form-client";
+import { HOME, safePath } from "@/routes";
 
-const features = [
-  {
-    icon: Bot,
-    title: "AI pair programmer",
-    description: "Inline suggestions and a chat that reads your open file.",
-  },
-  {
-    icon: Play,
-    title: "Runs in your browser",
-    description: "WebContainers boot your project with no local setup.",
-  },
-  {
-    icon: Terminal,
-    title: "A real terminal",
-    description: "Install packages and run dev servers right in the tab.",
-  },
-];
+export const metadata: Metadata = { title: "Sign in" };
 
-const SignInPage = () => {
+interface Props {
+  searchParams: Promise<{ callbackUrl?: string | string[]; error?: string | string[] }>;
+}
+
+export default async function SignInPage({ searchParams }: Props) {
+  const { callbackUrl, error } = await searchParams;
+  const returnTo = safePath(callbackUrl);
+  if (await currentUser()) redirect(returnTo);
+
   return (
-    <div className="flex w-full max-w-5xl flex-col items-center gap-10 lg:flex-row lg:justify-between lg:gap-16">
-      <section className="aero-rise flex max-w-md flex-col items-center text-center lg:items-start lg:text-left">
-        <Image
-          src="/logo.svg"
-          alt="Aerocode"
-          width={120}
-          height={120}
-          priority
-          className="drop-shadow-lg"
-        />
-
-        <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-5xl">
-          Code anything,{" "}
-          <span className="text-[#E93F3F]">anywhere</span>
-        </h1>
-        <p className="mt-3 text-base text-muted-foreground">
-          A full development environment in your browser, with an AI assistant
-          that actually knows what you are working on.
+    <main className="grid min-h-dvh lg:grid-cols-2">
+      <section className="relative hidden flex-col overflow-hidden bg-brand p-12 text-white lg:flex">
+        <Link href="/" className="text-xl font-extrabold tracking-tight">
+          AeroCode
+        </Link>
+        <p className="mt-24 max-w-md text-5xl leading-[1.05] font-bold tracking-tight text-balance">
+          Something broke. Find out where.
         </p>
-
-        <ul className="mt-8 grid w-full gap-4">
-          {features.map(({ icon: Icon, title, description }, index) => (
-            <li
-              key={title}
-              className="aero-rise flex items-start gap-3 text-left"
-              style={{ animationDelay: `${150 + index * 110}ms` }}
-            >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-muted/60 text-[#E93F3F]">
-                <Icon className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-sm font-medium leading-tight">{title}</p>
-                <p className="text-sm text-muted-foreground">{description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Monkey
+          width={520}
+          className="aero-peek absolute -right-10 -bottom-24 [filter:drop-shadow(0_0_1px_white)_drop-shadow(0_0_2px_white)]"
+        />
       </section>
 
-      <div
-        className="aero-rise w-full max-w-md"
-        style={{ animationDelay: "220ms" }}
-      >
-        <SignInFormClient />
-
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          New here? Signing in creates your account automatically.{" "}
-          <Link href="/" className="underline underline-offset-4 hover:text-foreground">
-            Back to home
+      <section className="flex flex-col items-center justify-center px-6 py-12">
+        <div className="w-full max-w-sm">
+          <Link href="/" className="lg:hidden" aria-label="AeroCode home">
+            <Monkey width={72} />
           </Link>
-        </p>
-      </div>
-    </div>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight">Sign in to AeroCode</h1>
+          <p className="mt-2 mb-7 text-muted-foreground">
+            {returnTo === HOME
+              ? "Your progress, streak and playgrounds are saved to your account."
+              : "You'll go straight back to what you were opening."}
+          </p>
+          {error && (
+            <p role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              That sign-in didn&apos;t work. Try again, or use the other option.
+            </p>
+          )}
+          <SignInButtons returnTo={returnTo} />
+          <p className="mt-6 text-sm text-muted-foreground">
+            New here? Signing in creates your account. We never see your password.{" "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+              What we store
+            </Link>
+          </p>
+        </div>
+      </section>
+    </main>
   );
-};
-
-export default SignInPage;
+}

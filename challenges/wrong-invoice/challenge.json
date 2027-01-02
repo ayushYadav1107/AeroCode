@@ -1,0 +1,19 @@
+{
+  "title": "Somebody else's invoice",
+  "skill": "security",
+  "difficulty": "Easy",
+  "minutes": 5,
+  "summary": "Changing a number in the address shows another customer's invoice.",
+  "report": "I was looking at my invoice at /invoices/1002 and wondered what would happen if I changed the address to /invoices/1001. I got an invoice for a dentist in Leeds, with their address on it.\n\nMy list of invoices only has my own. Please fix this quickly, because mine must be visible to others too.",
+  "hints": [
+    "The list is right and the single page isn't. What does the list check that the page doesn't?",
+    "Being signed in says who someone is. It doesn't say what they may see.",
+    "Treat an invoice that belongs to someone else like one that doesn't exist, so nobody can find out which numbers are real."
+  ],
+  "explanation": "The page checked that someone was signed in and that the invoice existed, but never whose it was. Anyone could count through the numbers. Every lookup by id has to check the owner, and answering 404 avoids confirming that the invoice exists.",
+  "fix": {
+    "file": "src/invoices.js",
+    "find": "if (!invoice) return { status: 404 };",
+    "replace": "if (!invoice || invoice.customerId !== user.id) return { status: 404 };"
+  }
+}

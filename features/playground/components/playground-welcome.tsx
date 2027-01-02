@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { TemplateFile, TemplateFolder } from "../types";
 
 /** Brand accent used for the "link" style rows, matching the brand button. */
-const ACCENT = "text-[#E93F3F] hover:text-[#E93F3F]/80";
+const ACCENT = "text-brand-ink hover:text-brand-ink/80";
 
 interface FlatFile {
   file: TemplateFile;
@@ -122,7 +122,7 @@ const WalkthroughCard = ({
     onClick={onClick}
     className="group flex w-full items-start gap-3 rounded-md border bg-card/40 p-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
   >
-    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-[#E93F3F]/10 text-[#E93F3F]">
+    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand-ink">
       <Icon className="size-4" />
     </span>
     <span className="flex-1 min-w-0">
@@ -157,7 +157,7 @@ const SectionTitle = ({ children }: { children: React.ReactNode }) => (
 interface PlaygroundWelcomeProps {
   title?: string;
   templateData: TemplateFolder | null;
-  onFileSelect: (file: TemplateFile) => void;
+  onFileSelect: (file: TemplateFile, parentPath: string) => void;
   onNewFile?: () => void;
   onNewFolder?: () => void;
   onOpenExplorer?: () => void;
@@ -189,7 +189,7 @@ const PlaygroundWelcome = ({
         {/* Masthead */}
         <div className="mb-10">
           <div className="flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-linear-to-br from-[#E93F3F]/25 to-[#E93F3F]/5 text-[#E93F3F] ring-1 ring-[#E93F3F]/20">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-linear-to-br from-brand/25 to-brand/5 text-brand-ink ring-1 ring-brand/20">
               <Rocket className="size-5" />
             </span>
             <div>
@@ -259,11 +259,11 @@ const PlaygroundWelcome = ({
                       <li key={`${dir}/${name}`}>
                         <button
                           type="button"
-                          onClick={() => onFileSelect(file)}
+                          onClick={() => onFileSelect(file, dir)}
                           className="group flex w-full items-center gap-2 rounded-sm px-1 py-1 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         >
                           <Icon className={cn("size-4 shrink-0", className)} />
-                          <span className="truncate text-sm text-[#E93F3F] group-hover:underline">
+                          <span className="truncate text-sm text-brand-ink group-hover:underline">
                             {name}
                           </span>
                           {dir && (

@@ -2,18 +2,29 @@ import NextAuth from "next-auth"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 
 import authConfig from "./auth.config"
+import type { Account } from "next-auth"
 import { db } from "./lib/db";
-import { getAccountByUserId, getUserById } from "@/features/auth/actions";
 
-
-
+/** What a provider sends, under our column names. */
+const accountData = (account: Account) => ({
+    type: account.type,
+    provider: account.provider,
+    providerAccountId: account.providerAccountId,
+    refreshToken: account.refresh_token,
+    accessToken: account.access_token,
+    expiresAt: account.expires_at,
+    tokenType: account.token_type,
+    scope: account.scope,
+    idToken: account.id_token,
+    sessionState: account.session_state as string | undefined,
+});
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
     callbacks: {
         /**
          * Handle user creation and account linking after a successful sign-in
          */
-        async signIn({ user, account, profile }) {
+        async signIn({ user, account }) {
             if (!user || !account) return false;
 
             // Check if the user already exists
@@ -29,21 +40,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
                         name: user.name,
                         image: user.image,
 
-                        accounts: {
-                            // @ts-ignore
-                            create: {
-                                type: account.type,
-                                provider: account.provider,
-                                providerAccountId: account.providerAccountId,
-                                refreshToken: account.refresh_token,
-                                accessToken: account.access_token,
-                                expiresAt: account.expires_at,
-                                tokenType: account.token_type,
-                                scope: account.scope,
-                                idToken: account.id_token,
-                                sessionState: account.session_state,
-                            },
-                        },
+                        accounts: { create: accountData(account) },
                     },
                 });
 
@@ -62,20 +59,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
                 // If the account does not exist, create it
                 if (!existingAccount) {
                     await db.account.create({
-                        data: {
-                            userId: existingUser.id,
-                            type: account.type,
-                            provider: account.provider,
-                            providerAccountId: account.providerAccountId,
-                            refreshToken: account.refresh_token,
-                            accessToken: account.access_token,
-                            expiresAt: account.expires_at,
-                            tokenType: account.token_type,
-                            scope: account.scope,
-                            idToken: account.id_token,
-                            // @ts-ignore
-                            sessionState: account.session_state,
-                        },
+                        data: { userId: existingUser.id, ...accountData(account) },
                     });
                 }
             }
@@ -83,13 +67,23 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
             return true;
         },
 
-        async jwt({ token, user, account }) {
+        async jwt({ token }) {
             if (!token.sub) return token;
-            const existingUser = await getUserById(token.sub)
 
-            if (!existingUser) return token;
+            let existingUser;
+            try {
+                existingUser = await db.user.findUnique({
+                    where: { id: token.sub },
+                    select: { name: true, email: true, role: true },
+                });
+            } catch (error) {
+                // A failed lookup keeps the existing token rather than signing the user out
+                console.error(error);
+                return token;
+            }
 
-            const exisitingAccount = await getAccountByUserId(existingUser.id);
+            // The account was deleted, so end the session on every device
+            if (!existingUser) return null;
 
             token.name = existingUser.name;
             token.email = existingUser.email;

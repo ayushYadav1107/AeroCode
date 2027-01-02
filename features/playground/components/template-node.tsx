@@ -1,55 +1,13 @@
 import React, { useState } from "react";
-import {
-  ChevronRight,
-  File,
-  Folder,
-  Plus,
-  FilePlus,
-  FolderPlus,
-  MoreHorizontal,
-  Trash2,
-  Edit3,
-} from "lucide-react";
+import { ChevronRight, File, Folder, MoreHorizontal, Trash2, Edit3 } from "lucide-react";
 
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupAction,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarRail,
-} from "@/components/ui/sidebar";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Input } from "@/components/ui/input";
+import { SidebarMenuButton, SidebarMenuItem, SidebarMenuSub } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { fileName as getFileName, joinPath } from "../libs";
 import { DeleteDialog, NewFileDialog, NewFolderDialog, RenameFileDialog, RenameFolderDialog } from "./template-file-tree";
 
 interface TemplateFile {
@@ -78,8 +37,8 @@ type TemplateItem = TemplateFile | TemplateFolder;
 
 interface TemplateNodeProps {
   item: TemplateItem;
-  onFileSelect?: (file: TemplateFile) => void;
-  selectedFile?: TemplateFile;
+  onFileSelect?: (file: TemplateFile, parentPath: string) => void;
+  selectedPath?: string | null;
   level: number;
   path?: string;
   onAddFile?: (file: TemplateFile, parentPath: string) => void;
@@ -102,7 +61,7 @@ interface TemplateNodeProps {
 const TemplateNode = ({
   item,
   onFileSelect,
-  selectedFile,
+  selectedPath,
   level,
   path = "",
   onAddFile,
@@ -124,12 +83,9 @@ const TemplateNode = ({
 
   if (!isFolder) {
     const file = item as TemplateFile;
-    const fileName = `${file.filename}.${file.fileExtension}`;
+    const fileName = getFileName(file);
 
-    const isSelected =
-      selectedFile &&
-      selectedFile.filename === file.filename &&
-      selectedFile.fileExtension === file.fileExtension;
+    const isSelected = selectedPath === joinPath(path, fileName);
 
     const handleRename = () => {
       setIsRenameDialogOpen(true);
@@ -148,7 +104,7 @@ const TemplateNode = ({
     return (
       <SidebarMenuItem>
         <div className="flex items-center group">
-          <SidebarMenuButton isActive={isSelected} onClick={() => onFileSelect?.(file)} className="flex-1">
+          <SidebarMenuButton isActive={isSelected} onClick={() => onFileSelect?.(file, path)} className="flex-1">
             <File className="h-4 w-4 mr-2 shrink-0" />
             <span>{fileName}</span>
           </SidebarMenuButton>
@@ -310,7 +266,7 @@ const TemplateNode = ({
                   key={index}
                   item={childitem}
                   onFileSelect={onFileSelect}
-                  selectedFile={selectedFile}
+                  selectedPath={selectedPath}
                   level={level + 1}
                   path={currentPath}
                   onAddFile={onAddFile}

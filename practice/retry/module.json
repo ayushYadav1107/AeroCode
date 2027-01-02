@@ -1,0 +1,1 @@
+{ "title": "Retry helper", "about": "Runs a task again when it fails, waiting longer each time, and gives up after a few tries." }

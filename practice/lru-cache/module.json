@@ -1,0 +1,1 @@
+{ "title": "LRU cache", "about": "A cache with a size limit. When it is full, it drops the entry that was used longest ago." }

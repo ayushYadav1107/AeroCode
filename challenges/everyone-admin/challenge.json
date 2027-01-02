@@ -1,0 +1,19 @@
+{
+  "title": "Everyone is an admin",
+  "skill": "security",
+  "difficulty": "Hard",
+  "minutes": 20,
+  "summary": "One odd settings upload gave every visitor admin rights.",
+  "report": "At 14:02 every visitor could suddenly open the admin page, even people who weren't signed in. A restart fixed it.\n\nThe log shows one thing at 14:02: a user imported a settings file. It's small, it's valid JSON and it only changed that user's settings. None of our code ever gives anyone admin rights except the admin page itself.",
+  "hints": [
+    "People who were never touched became admins. What do all objects in JavaScript have in common?",
+    "After JSON.parse, an object really can have a key called __proto__. Follow that key through merge.",
+    "target[\"__proto__\"] isn't an ordinary property. It's the object that every other object falls back to, and merge writes into it."
+  ],
+  "explanation": "JSON can contain a key called __proto__. merge followed it to Object.prototype, the object every other object falls back on, and wrote isAdmin there. From then on every user had it. Code that copies keys from outside has to skip the ones with special meaning.",
+  "fix": {
+    "file": "src/merge.js",
+    "find": "  for (const key of Object.keys(source)) {\n",
+    "replace": "  for (const key of Object.keys(source)) {\n    if (key === \"__proto__\" || key === \"constructor\" || key === \"prototype\") continue;\n"
+  }
+}

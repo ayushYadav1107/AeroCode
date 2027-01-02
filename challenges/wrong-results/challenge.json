@@ -1,0 +1,19 @@
+{
+  "title": "Results for something else",
+  "skill": "async",
+  "difficulty": "Medium",
+  "minutes": 10,
+  "summary": "Typing quickly in the search box shows results for half a word.",
+  "report": "I type \"berlin\" in the search box and get hotels in Bern. The box says berlin, the results don't.\n\nIt happens when I type fast, and much more often on the train. If I type slowly, or add a space at the end, the right hotels show up.",
+  "hints": [
+    "Every letter starts a new search. Do the answers have to come back in the order they were asked?",
+    "Write down what happens when the answer for \"ber\" arrives after the one for \"berlin\".",
+    "When an answer arrives, the code could check whether it's still the question people care about."
+  ],
+  "explanation": "Each keystroke starts a request, and a slow answer for an early one can arrive after the answer for the latest. The last to arrive won, whatever it was for. Checking that the text is still the same after the wait throws out the late ones.",
+  "fix": {
+    "file": "src/search-box.js",
+    "find": "      const hotels = await findHotels(text);\n",
+    "replace": "      const hotels = await findHotels(text);\n      if (text !== state.text) return;\n"
+  }
+}

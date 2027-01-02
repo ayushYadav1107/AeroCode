@@ -1,47 +1,28 @@
 import Link from "next/link";
-import { FaGithub as LucideGithub } from "react-icons/fa";
-import Image from "next/image";
 
-interface ProjectLink {
-  href: string | null;
-  text: string;
-  description: string;
-  icon: string;
-  iconDark?: string;
-  isNew?: boolean;
-}
+const LINKS = [
+  ["/challenges", "Challenges"],
+  ["/practice", "Practice"],
+  ["/speed-round", "Speed round"],
+  ["/guide", "Field guide"],
+  ["/create", "Make your own"],
+  ["/dashboard/playgrounds", "Playgrounds"],
+  ["/privacy", "Privacy"],
+  ["https://github.com/ayushYadav1107/aerocode", "Source code"],
+];
 
 export function Footer() {
-  const socialLinks = [
-    {
-      href: "#",
-      icon: (
-        <LucideGithub className="w-5 h-5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors" />
-      ),
-    },
-  ];
-
   return (
-    <footer className="border-t border-zinc-200 dark:border-zinc-800">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 flex flex-col items-center space-y-6 text-center">
-        {/* Social Links */}
-        <div className="flex gap-4">
-          {socialLinks.map((link, index) => (
-            <Link
-              key={index}
-              href={link.href || "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {link.icon}
+    <footer className="border-t">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5 py-8 text-sm text-muted-foreground">
+        <p>&copy; {new Date().getFullYear()} AeroCode</p>
+        <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
+          {LINKS.map(([href, label]) => (
+            <Link key={href} href={href} className="hover:text-foreground">
+              {label}
             </Link>
           ))}
-        </div>
-
-        {/* Copyright Notice */}
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          &copy; {new Date().getFullYear()} AeroCode. All rights reserved.
-        </p>
+        </nav>
       </div>
     </footer>
   );

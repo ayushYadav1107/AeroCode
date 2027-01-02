@@ -1,0 +1,19 @@
+{
+  "title": "The sale that never left the shelf",
+  "skill": "state",
+  "difficulty": "Medium",
+  "minutes": 10,
+  "summary": "The first order after a restart doesn't reduce the stock count.",
+  "report": "Our stock count is always slightly too high. We traced it to the first order after each restart: the customer gets a welcome message and a receipt, but the stock doesn't go down.\n\nEvery later order works. Nobody has changed the stock code in months.",
+  "hints": [
+    "Three things should happen when an order is paid. Which one is missing, and what ran just before it?",
+    "The first listener is registered with once(). Follow what happens to the list of listeners while it runs.",
+    "emit() loops over the same array that off() removes items from. What does the loop do when the array gets shorter?"
+  ],
+  "explanation": "A listener added with once() removes itself while emit() is still looping over the list. Everything after it shifts down one place, so the loop skips the next listener, which was the one that updates stock. Looping over a copy of the list means removals can't affect the current round.",
+  "fix": {
+    "file": "src/emitter.js",
+    "find": "for (const listener of this.#listenersFor(event)) {",
+    "replace": "for (const listener of [...this.#listenersFor(event)]) {"
+  }
+}

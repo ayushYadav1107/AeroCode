@@ -1,38 +1,39 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
-import "./globals.css";
-import { ThemeProvider } from "@/components/providers/theme-provider";
+import type { Metadata, Viewport } from "next";
+import { Figtree, JetBrains_Mono } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import { auth } from "@/auth";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { APP_URL } from "@/lib/app-url";
+import "./globals.css";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-});
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+
+const description =
+  "Practise finding bugs in real code. Read the report, pin the line, fix it and see how you did, all in your browser.";
 
 export const metadata: Metadata = {
-  title: "AeroCode - Editor",
-  description:
-    "AeroCode - Editor - Code Editor For VibeCoders is a free online code editor that lets you write, debug, and run your code in the browser. It is an open source editor that is easy to use and has a simple interface. It is also a great way to learn programming and get started with coding.",
+  metadataBase: new URL(APP_URL),
+  title: { default: "AeroCode: get good at debugging", template: "%s - AeroCode" },
+  description,
+  openGraph: { siteName: "AeroCode", type: "website", description },
 };
 
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await auth();
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={` ${poppins.className} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${figtree.variable} ${jetbrains.variable}`}>
+      <body className="antialiased">
         <SessionProvider session={session}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <Toaster />
             {children}
           </ThemeProvider>

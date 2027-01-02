@@ -1,5 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { currentUser } from "@/features/auth/actions";
 import { groqChat } from "@/lib/groq";
+import { TOO_MANY, withinLimit } from "@/lib/rate-limit";
+
+const MAX_FILE = 200_000;
 
 interface CodeSuggestionRequest {
     fileContent: string;
@@ -22,13 +26,17 @@ interface CodeContext {
     incompletePatterns: string[]
 }
 export async function POST(request: NextRequest) {
+    const user = await currentUser();
+    if (!user?.id) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+    if (!(await withinLimit("suggest", user.id))) return NextResponse.json({ error: TOO_MANY }, { status: 429 });
+
     try {
         const body: CodeSuggestionRequest = await request.json();
 
         const { fileContent, cursorLine, cursorColumn, suggestionType, fileName } = body;
 
         // validating input
-        if (!fileContent || cursorLine < 0 || cursorColumn < 0 || !suggestionType) {
+        if (typeof fileContent !== "string" || !fileContent || fileContent.length > MAX_FILE || cursorLine < 0 || cursorColumn < 0 || !suggestionType) {
             return NextResponse.json({ error: "Invalid input parameters" }, { status: 400 })
         }
 
@@ -52,10 +60,7 @@ export async function POST(request: NextRequest) {
         })
     } catch (error) {
         console.error("Context analysis error:", error)
-        return NextResponse.json({
-            error: "Internal server error",
-            message: error instanceof Error ? error.message : "Unknown error",
-        }, { status: 500 })
+        return NextResponse.json({ error: "Internal server error" }, { status: 500 })
     }
 }
 
@@ -143,7 +148,8 @@ async function generateSuggestion(prompt: string): Promise<string> {
     return suggestion
   } catch (error) {
     console.error("AI generation error:", error)
-    return "// AI suggestion unavailable"
+    // Whatever is returned here becomes ghost text that Tab inserts into the file
+    return ""
   }
 }
 
@@ -216,12 +222,4 @@ function detectIncompletePatterns(line: string, column: number): string[] {
   if (/\.\s*$/.test(beforeCursor)) patterns.push("method-call")
 
   return patterns
-}
-
-function getLastNonEmptyLine(lines: string[], currentLine: number): string {
-  for (let i = currentLine - 1; i >= 0; i--) {
-    const line = lines[i]
-    if (line.trim() !== "") return line
-  }
-  return ""
 }
