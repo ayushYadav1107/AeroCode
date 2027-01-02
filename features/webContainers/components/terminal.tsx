@@ -83,7 +83,7 @@ const TerminalComponent = forwardRef<TerminalRef, TerminalProps>(function Termin
         cursorBlink: shellIn !== undefined,
         disableStdin: shellIn === undefined,
         fontFamily: '"JetBrains Mono", Consolas, monospace',
-        fontSize: 13,
+        fontSize: 14,
         lineHeight: 1.25,
         theme: THEMES[firstTheme.current],
         convertEol: true,

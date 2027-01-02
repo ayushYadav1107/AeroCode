@@ -44,7 +44,7 @@ interface CodeLinesProps {
 /** Code where every line is a button, for picking the one with the bug. */
 export function CodeLines({ code, label, firstLine = 1, onPick, wrong = [], bug, disabled }: CodeLinesProps) {
   return (
-    <ol className="py-2 font-mono text-[13px]" aria-label={label}>
+    <ol className="py-2 font-mono text-sm" aria-label={label}>
       {code.map((text, i) => {
         const line = firstLine + i;
         const isBug = line === bug?.line;

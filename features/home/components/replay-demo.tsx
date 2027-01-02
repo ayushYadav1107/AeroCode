@@ -20,7 +20,7 @@ export function ReplayDemo() {
       <p className="bg-brand px-4 py-2.5 text-sm font-medium text-white sm:px-5">
         The average of 5, 4 and 3 stars should be 4. The page says 181.
       </p>
-      <pre className="overflow-x-auto py-3 font-mono text-[13px] leading-6">
+      <pre className="overflow-x-auto py-3 font-mono text-sm leading-6">
         {DEMO_CODE.trimEnd()
           .split("\n")
           .map((text, i) => (
@@ -52,7 +52,7 @@ export function ReplayDemo() {
       </div>
 
       {/* Three rows from the start, so nothing jumps around. */}
-      <dl className="min-h-32 border-t px-4 py-2 font-mono text-[13px] sm:px-5" aria-live="polite">
+      <dl className="min-h-32 border-t px-4 py-2 font-mono text-sm sm:px-5" aria-live="polite">
         {Object.entries(vars).map(([name, value]) => (
           <div key={name} className="flex gap-4 border-b py-1.5 last:border-b-0">
             <dt className="w-20 font-medium">{name}</dt>

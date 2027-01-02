@@ -7,10 +7,10 @@
   "report": "We pay for every exchange rate we look up, so we added a cache. The bill hasn't gone down by a cent. The provider says we ask for the same rate thousands of times an hour.\n\nThe prices on the site are right, and the cache isn't empty. In fact it keeps growing until we restart.",
   "hints": [
     "The cache grows, so things go in. Why are they never found again?",
-    "Look up the same rate twice and log cache.size after each. What is being used as the key?",
-    "Two objects with the same contents are still two different objects, and a Map compares objects by identity."
+    "Look up the same rate twice and log `cache.size` after each. What is being used as the key?",
+    "Two objects with the same contents are still two different objects, and a `Map` compares objects by identity."
   ],
-  "explanation": "The key was a new object on every call. A Map only finds an object key if it's the very same object, so nothing was ever found and every lookup added another entry. Text with the same contents is equal, which makes it a good key.",
+  "explanation": "The key was a new object on every call. A `Map` only finds an object key if it's the very same object, so nothing was ever found and every lookup added another entry. Text with the same contents is equal, which makes it a good key.",
   "fix": {
     "file": "src/rates.js",
     "find": "const key = { from, to };",

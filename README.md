@@ -1,17 +1,9 @@
 <div align="center">
 
-<img src="public/logo.svg" alt="AeroCode" width="120" />
-
-# AeroCode
-
-### Get good at finding out what's wrong
+<a href="https://aerocode-ebon.vercel.app/"><img src="docs/images/banner.png" alt="AeroCode: get good at finding out what's wrong" width="100%" /></a>
 
 AI writes more of our code every year. Somebody still has to work out why it broke.<br/>
-AeroCode is where you practise that, on small projects with one hidden bug each.
-
-### [Try it at aerocode-ebon.vercel.app](https://aerocode-ebon.vercel.app/)
-
-The home page has three bugs to find without signing in, and the [field guide](https://aerocode-ebon.vercel.app/guide) has eight more.
+**AeroCode is where you practise that, on small projects with one hidden bug each.**
 
 [![CI](https://github.com/ayushYadav1107/aerocode/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushYadav1107/aerocode/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=next.js&logoColor=white)
@@ -20,95 +12,160 @@ The home page has three bugs to find without signing in, and the [field guide](h
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-555555)
 
-**[Case study](docs/case-study.md)** · **[Architecture](docs/architecture.md)** · **[Setup](docs/setup.md)** · **[Deployment](docs/deployment.md)** · **[AI](docs/ai-integration.md)** · **[Database](docs/database.md)** · **[API](docs/api-reference.md)**
+### [Try it: three bugs, no account needed](https://aerocode-ebon.vercel.app/)
+
+[How it works](#how-it-works) · [Replay](#go-back-to-where-it-went-wrong) · [The monkey](#it-doesnt-run-out-of-bugs) · [Tour](#a-quick-tour) · [Under the hood](#under-the-hood) · [Run it](#run-it-yourself) · [Docs](#read-more)
 
 </div>
 
-![The home page, with a bug to find](docs/images/home.png)
+---
 
 ## How it works
 
-1. **Read the bug report.** It says what people see, not what's wrong with the code.
-2. **Pin the line.** You commit to a theory before you change anything, and the server checks your guess. That measures how well you diagnose, which passing tests can't.
-3. **Fix it.** Step through the failing test, forwards and backwards, to see where it goes wrong. Each challenge is a real Node project with tests and a terminal, running in your browser.
-4. **Get a debrief.** Your fix next to the original one, and every step you took to get there.
+```mermaid
+flowchart LR
+    Report["<b>Read</b><br/>what people see,<br/>not what's wrong"] --> Pin["<b>Pin the line</b><br/>commit to a theory<br/>before you touch it"]
+    Pin --> Replay["<b>Replay</b><br/>step through the<br/>failing test"]
+    Replay --> Fix["<b>Fix it</b><br/>until every<br/>test passes"]
+    Fix --> Debrief["<b>Debrief</b><br/>your fix next to<br/>the original"]
+    Debrief -. "missed it? it comes back<br/>after 2, 7 and 21 days" .-> Report
 
-![A challenge with the right line pinned and two tests failing](docs/images/challenge.png)
+    classDef red fill:#d92d33,stroke:#d92d33,color:#ffffff
+    classDef green fill:#15803d,stroke:#15803d,color:#ffffff
+    classDef dark fill:#27272a,stroke:#71717a,color:#ffffff
+    classDef now fill:#eab308,stroke:#eab308,color:#000000
 
-![The debrief: what went wrong, the original fix and a timeline](docs/images/debrief.png)
+    class Report,Debrief dark
+    class Pin red
+    class Replay now
+    class Fix green
+```
 
-There are 24 hand-written challenges across eight kinds of bug: conditions, boundaries, data shapes, state, async, numbers and dates, leaks, and security.
+Passing tests only show that you got there in the end. Pinning the line first shows whether you **knew** where the bug was, and the server checks that first guess.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/challenge.png" alt="A challenge with the right line pinned and two tests failing" /></td>
+    <td width="50%"><img src="docs/images/debrief.png" alt="The debrief: what went wrong, the original fix and a timeline" /></td>
+  </tr>
+  <tr>
+    <td align="center">A real Node project with tests and a terminal, in your browser</td>
+    <td align="center">What went wrong, and every step you took to find it</td>
+  </tr>
+</table>
+
+There are **24 hand-written challenges** across eight kinds of bug: conditions, boundaries, data shapes, state, async, numbers and dates, leaks, and security. Each kind has a page in the [field guide](https://aerocode-ebon.vercel.app/guide), open to everyone.
 
 ## Go back to where it went wrong
 
 Any test can be replayed line by line, in both directions. Every variable shows what it was at that moment, and one click takes you to the line that gave it that value.
 
-![A replay: the line about to run, the value of every variable, and a timeline of all the calls](docs/images/replay.png)
+![Stepping through a failing test: the yellow line moves and the variables change with it](docs/images/replay.gif)
 
-There is no debugger inside a browser tab, so the code records itself: each line is rewritten to note where it is and what every variable holds. [How that works](docs/architecture.md#replay).
+A browser tab has no debugger to attach to, so the code records itself. [How that works](docs/replay.md)
 
 ## It doesn't run out of bugs
 
-The monkey in the logo has a job. It reads working code as a syntax tree, makes one small change a person could have made, and runs the tests. A change that no test notices is thrown away, and so is one that breaks everything.
+The monkey in the logo has a job. It takes working code, makes one small change a person could have made, and runs the tests.
 
-| | |
-|---|---|
-| Practice modules | 18 |
-| Changes tried | 323 |
-| Kept, because the tests catch them | 274 |
+```mermaid
+flowchart LR
+    Code["Working code<br/>18 modules"] --> Change["The monkey changes<br/>one small thing<br/><b>323 tried</b>"]
+    Change --> Tests{"Run<br/>the tests"}
+    Tests -- "nobody notices" --> Bin["Thrown away"]
+    Tests -- "everything breaks" --> Bin
+    Tests -- "some tests fail" --> Keep["<b>274 kept</b>"]
+    Keep --> Daily["Daily bug"] & Practice["Practice"] & Speed["Speed rounds"]
 
-That gives everyone the same **daily bug**, and **unlimited practice** on whichever kind gets past you most. CI plants all 323 again on every push to make sure the list is still right.
+    classDef red fill:#d92d33,stroke:#d92d33,color:#ffffff
+    classDef green fill:#15803d,stroke:#15803d,color:#ffffff
+    classDef dark fill:#27272a,stroke:#71717a,color:#ffffff
+    classDef now fill:#eab308,stroke:#eab308,color:#000000
 
-**Speed rounds** use the same bugs: three minutes, three misses, find as many as you can. They only need a screen to tap on, so they work on a phone. The server picks the bugs, checks each guess and keeps the time, which makes the weekly list fair.
+    class Code,Bin,Daily,Practice,Speed dark
+    class Change,Tests red
+    class Keep green
+```
 
-![A speed round on a phone](docs/images/speed-round.png)
+Everyone gets the same **daily bug**, and you can practise whichever kind gets past you most. CI plants all 323 again on every push to make sure the list is still right. [How that works](docs/trainer.md#the-bug-engine)
 
-## Use your own code
+## A quick tour
 
-Paste a file and its tests, or the bug that took your team down last week. You get a link to send to a teammate or someone you're interviewing, and you see how each of them tracked it down.
+<table>
+  <tr>
+    <td width="260" align="center"><img src="docs/images/speed-round.png" alt="A speed round on a phone" width="230" /></td>
+    <td>
+      <h3>Speed rounds</h3>
+      <p>Three minutes, three misses, find as many as you can. You only need something to tap on, so it works on a phone.</p>
+      <p>The server picks the bugs, checks each guess and keeps the time. That makes the weekly list fair.</p>
+      <h3>A dashboard that knows your blind spots</h3>
+      <p>It shows which kinds of bug you spot at once and which ones you circle around, and suggests what to do next.</p>
+      <h3>A profile for your CV</h3>
+      <p>Publish your results and add a badge to your GitHub README. It's private until you turn it on.</p>
+    </td>
+  </tr>
+</table>
 
-![Bugs found in someone's own code, with the number of tests each one fails](docs/images/create.png)
-
-## See what gets past you
-
-Your dashboard shows which kinds of bug you spot at once and which ones you circle around, and suggests what to do next. Bugs that got past you come back after 2, 7 and 21 days. You can publish a profile to link from a CV, with a badge for your GitHub README. It's private until you turn it on.
-
-![A public profile with strengths by kind of bug](docs/images/profile.png)
-
-## Build things too
-
-Playgrounds are full projects in the same editor: React, Next.js, Vue, Angular, Express or Hono, or any public GitHub repository. They come with a live preview, real shells, AI suggestions as you type, and a chat that reads the file you have open.
-
-![An Express playground with its preview and terminal](docs/images/editor.png)
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/dashboard.png" alt="The dashboard: today's bug, bugs that are back, and this week's speed rounds" /></td>
+    <td width="50%"><img src="docs/images/profile.png" alt="A public profile with strengths by kind of bug" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Dashboard</b><br/>What to do next</td>
+    <td align="center"><b>Public profile</b><br/>Strengths by kind of bug</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/create.png" alt="Bugs found in someone's own code, with the number of tests each one fails" /></td>
+    <td width="50%"><img src="docs/images/editor.png" alt="An Express playground with its preview and terminal" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Use your own code</b><br/>Send a teammate or a candidate a link, and see how they track it down</td>
+    <td align="center"><b>Playgrounds</b><br/>React, Next.js, Vue, Angular, Express, Hono or any public GitHub repository</td>
+  </tr>
+</table>
 
 ## Under the hood
 
 ```mermaid
 flowchart LR
-    subgraph browser["Browser"]
-        Editor["Monaco editor"]
-        WC["WebContainer<br/><i>runs the code and tests</i>"]
+    subgraph browser["Your browser"]
+        direction TB
+        Editor["Monaco editor"] --> Engine["Loop guard<br/>and recorder"]
+        Engine --> WC["WebContainer<br/>runs the code and tests"]
     end
     subgraph server["Next.js"]
-        Actions["Server actions<br/><i>hints, guesses, scores</i>"]
-        AI["AI routes<br/><i>streamed, rate limited</i>"]
+        direction TB
+        Actions["Server actions<br/>hints, guesses, scores"]
+        AI["AI routes<br/>streamed, rate limited"]
     end
-    Files[/"challenges/ and practice/"/]
-    Mongo[("MongoDB")]
-    Groq["Groq"]
+    Files[/"challenges/<br/>and practice/"/] --> Actions
+    browser -- "guesses and questions" --> server
+    Actions --> Mongo[("MongoDB")]
+    AI --> Groq["Groq"]
 
-    Editor --> WC
-    Editor --> Actions & AI
-    Files --> Actions
-    Actions --> Mongo
-    AI --> Groq
+    classDef red fill:#d92d33,stroke:#d92d33,color:#ffffff
+    classDef green fill:#15803d,stroke:#15803d,color:#ffffff
+    classDef dark fill:#27272a,stroke:#71717a,color:#ffffff
+    classDef now fill:#eab308,stroke:#eab308,color:#000000
+
+    class Editor,Actions,AI,Groq,Mongo,Files dark
+    class Engine red
+    class WC green
+    style browser fill:none,stroke:#71717a
+    style server fill:none,stroke:#71717a
 ```
 
-- **No code runs on the server.** Node runs in the visitor's tab, so strangers' code costs nothing and can't reach anyone else.
-- **Answers stay on the server.** Hints arrive one at a time and the explanation only after the fix.
-- **Every challenge is proven.** `npm test` plays all 24, once broken, once fixed and once recorded.
+| Decision | What it gives you |
+|---|---|
+| **No code runs on the server** | Node runs in the visitor's tab, so strangers' code costs nothing and can't reach anyone else |
+| **Answers stay on the server** | Hints arrive one at a time, and the explanation only after the fix |
+| **Every challenge is proven** | `npm test` plays all 24: once broken, once fixed and once recorded |
+| **Endless loops stop themselves** | A counter in every loop reports them in about 6 seconds instead of 36 |
 
-More in [Architecture](docs/architecture.md), and the reasoning behind it in the [case study](docs/case-study.md).
+<details>
+<summary><b>What it's built with</b></summary>
+<br/>
 
 | Layer | Choice |
 |---|---|
@@ -119,26 +176,11 @@ More in [Architecture](docs/architecture.md), and the reasoning behind it in the
 | Sign-in | Auth.js with GitHub and Google |
 | AI | Groq (`openai/gpt-oss-120b`) |
 
-## Run it yourself
+</details>
 
-```bash
-git clone https://github.com/ayushYadav1107/aerocode.git
-cd aerocode
-npm install
-cp .env.example .env     # then fill in the values
-npx prisma db push       # creates the collections and indexes
-npm run dev
-```
-
-You need Node 22.18 or newer, a MongoDB connection string, GitHub and Google sign-in credentials, and a free [Groq key](https://console.groq.com/keys). [Setup](docs/setup.md) explains each one.
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Starts the development server |
-| `npm test` | Runs the tests and plays every challenge |
-| `npm run practice:build` | Plants every practice bug again and updates the list |
-| `npm run lint` | Fails on any error or warning |
-| `npm run build` | Makes a production build and checks the types |
+<details>
+<summary><b>Where everything is</b></summary>
+<br/>
 
 ```
 app/                 pages and API routes
@@ -154,6 +196,47 @@ challenges/          24 broken projects with their tests and fixes
 practice/            18 working modules the monkey gets to break
 Aerocode-starters/   templates for playgrounds
 ```
+
+</details>
+
+## Run it yourself
+
+You need Node 22.18 or newer, a MongoDB connection string, GitHub and Google sign-in credentials, and a free [Groq key](https://console.groq.com/keys). [Setup](docs/setup.md) explains each one.
+
+```bash
+git clone https://github.com/ayushYadav1107/aerocode.git
+cd aerocode
+npm install
+cp .env.example .env     # then fill in the values
+npx prisma db push       # creates the collections and indexes
+npm run dev
+```
+
+<details>
+<summary><b>All the commands</b></summary>
+<br/>
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm test` | Runs the tests and plays every challenge |
+| `npm run practice:build` | Plants every practice bug again and updates the list |
+| `npm run lint` | Fails on any error or warning |
+| `npm run build` | Makes a production build and checks the types |
+
+</details>
+
+## Read more
+
+| Page | What's in it |
+|---|---|
+| **[Case study](docs/case-study.md)** | The problem, the hard parts and the results, with numbers |
+| **[Architecture](docs/architecture.md)** | How the pieces fit together |
+| **[The trainer](docs/trainer.md)** | Planting bugs, running tests, points and reviews |
+| **[Replay](docs/replay.md)** | How code records itself |
+| **[Playground](docs/playground.md)** | Files, templates, GitHub import and previews |
+| **[AI](docs/ai-integration.md)** · **[Database](docs/database.md)** · **[API](docs/api-reference.md)** | The details |
+| **[Setup](docs/setup.md)** · **[Deployment](docs/deployment.md)** | Running it on your computer, and on Vercel |
 
 ## Where this is going
 

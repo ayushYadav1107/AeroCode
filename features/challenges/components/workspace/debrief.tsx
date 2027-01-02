@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Bot, Copy, Crosshair, FilePen, FlaskConical, Lightbulb, Loader2, RotateCcw, CircleCheck, StepForward } from "lucide-react";
 import { toast } from "sonner";
+import { Prose } from "@/components/prose";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatTime, plural } from "../../format";
@@ -90,7 +91,7 @@ export function Debrief({ challenge, attempt, outcome, onTryAgain, next }: Debri
 
       <section>
         <h2 className="font-semibold">What went wrong</h2>
-        {review.explanation && <p className="mt-2 text-sm leading-relaxed">{review.explanation}</p>}
+        {review.explanation && <p className="mt-2 text-sm leading-relaxed"><Prose>{review.explanation}</Prose></p>}
         <p className="mt-2 text-sm">
           <Link href={`/guide/${challenge.skill}`} className="underline underline-offset-4">
             How to find bugs like this

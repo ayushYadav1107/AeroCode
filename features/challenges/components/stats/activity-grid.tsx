@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import type { Stats } from "../../libs/stats";
 
 // One hue, stronger for more.
-const SHADES = ["bg-muted", "bg-pass/35", "bg-pass/65", "bg-pass"];
+const SHADES = ["bg-border/60", "bg-pass/35", "bg-pass/65", "bg-pass"];
 const shade = (count: number) => SHADES[Math.min(count, SHADES.length - 1)];
 
 const longDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
@@ -25,7 +25,7 @@ export function ActivityGrid({ activity }: Pick<Stats, "activity">) {
           const isNewMonth = i === 0 || month !== monthName.format(new Date(weeks[i - 1][0].day));
           return (
             <div key={week[0].day} className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="h-4 text-[11px] whitespace-nowrap text-muted-foreground">
+              <span className="h-5 text-xs whitespace-nowrap text-muted-foreground">
                 {/* Too close to the edge to fit */}
                 {isNewMonth && i < weeks.length - 1 && !(i === 0 && weeks[1] && monthName.format(new Date(weeks[1][0].day)) !== month) ? month : ""}
               </span>

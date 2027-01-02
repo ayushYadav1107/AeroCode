@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Crosshair, Lightbulb, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { Prose } from "@/components/prose";
 import { Button } from "@/components/ui/button";
 import { formatTime } from "../../format";
 import type { AttemptState, Challenge } from "../../types";
@@ -60,7 +61,9 @@ export function ReportPanel({
 
       <section>
         <h2 className="font-semibold">Bug report</h2>
-        <p className="mt-2 text-sm leading-relaxed whitespace-pre-line">{challenge.report}</p>
+        <p className="mt-2 text-sm leading-relaxed whitespace-pre-line">
+          <Prose>{challenge.report}</Prose>
+        </p>
         {author && (
           <p className="mt-3 text-xs text-muted-foreground">Made by {author}, who can see how you get on with it.</p>
         )}
@@ -111,7 +114,9 @@ export function ReportPanel({
           {attempt.hints.length > 0 && (
             <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
               {attempt.hints.map((hint) => (
-                <li key={hint}>{hint}</li>
+                <li key={hint}>
+                  <Prose>{hint}</Prose>
+                </li>
               ))}
             </ol>
           )}

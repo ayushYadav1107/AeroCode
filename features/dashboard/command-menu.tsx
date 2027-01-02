@@ -49,7 +49,7 @@ export function CommandMenu({ challenges, playgrounds }: CommandMenuProps) {
     <>
       <Button
         variant="outline"
-        className="text-muted-foreground max-sm:size-8 max-sm:px-0 sm:w-56 sm:justify-start"
+        className="text-muted-foreground max-sm:size-9 max-sm:px-0 sm:w-56 sm:justify-start"
         aria-label="Search"
         onClick={() => setIsOpen(true)}
       >

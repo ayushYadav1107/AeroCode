@@ -7,10 +7,10 @@
   "report": "On the task board, undo removes a column you just added. If you move a card and press undo, nothing happens: the card stays where you dropped it.\n\nPressing undo a second time does undo the step before that, so the history does seem to be recording something.",
   "hints": [
     "The history stores whole boards. After you move a card, does the stored \"before\" board still look like it did before?",
-    "Compare addColumn with moveCard. Which one changes objects that the old board is still using?",
-    "[...board.columns] makes a new array, but the column objects inside it are the same ones as before. Each column needs copying too."
+    "Compare `addColumn` with `moveCard`. Which one changes objects that the old board is still using?",
+    "`[...board.columns]` makes a new array, but the column objects inside it are the same ones as before. Each column needs copying too."
   ],
-  "explanation": "moveCard copied the list of columns but not the columns themselves. Assigning to column.cards therefore changed the old board too, so the \"before\" version saved in the history already had the card in its new place. Copying each column keeps the old board intact.",
+  "explanation": "`moveCard` copied the list of columns but not the columns themselves. Assigning to `column.cards` therefore changed the old board too, so the \"before\" version saved in the history already had the card in its new place. Copying each column keeps the old board intact.",
   "fix": {
     "file": "src/board.js",
     "find": "const columns = [...board.columns];",

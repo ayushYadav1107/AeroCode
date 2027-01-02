@@ -121,9 +121,9 @@ async function readPractice(name: string, id: number): Promise<ChallengeWithAnsw
   const lines = linesOf(broken, bug.start, bug.replacement.length);
 
   const hints = [
-    bug.inside ? `The change is inside ${bug.inside}().` : "The change is outside any function.",
+    bug.inside ? `The change is inside \`${bug.inside}()\`.` : "The change is outside any function.",
     hint,
-    `Look at line ${bug.line} of ${file}.`,
+    `Look at line ${bug.line} of \`${file}\`.`,
   ];
 
   return {

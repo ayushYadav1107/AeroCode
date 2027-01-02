@@ -7,6 +7,7 @@ import { ArrowRight, Check, ChevronRight, Loader2, RotateCcw, X, Zap } from "luc
 import { toast } from "sonner";
 import { CodeLines } from "@/components/code-lines";
 import { Monkey } from "@/components/monkey";
+import { Prose } from "@/components/prose";
 import { Button } from "@/components/ui/button";
 import { Diff } from "@/features/challenges/components/diff";
 import { formatTime } from "@/features/challenges/format";
@@ -248,7 +249,9 @@ function SolutionRow({ solution: { slug, title, file, broken, fixed, lesson, rig
           <ChevronRight className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
         </summary>
         <div className="space-y-3 px-4 pb-4 sm:px-5">
-          <p className="max-w-prose text-sm leading-relaxed">{lesson}</p>
+          <p className="max-w-prose text-sm leading-relaxed">
+            <Prose>{lesson}</Prose>
+          </p>
           <Diff before={broken} after={fixed} label={file} />
           <Button variant="outline" size="sm" asChild>
             <Link href={`/challenges/${slug}`}>

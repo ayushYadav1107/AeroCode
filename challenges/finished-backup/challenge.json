@@ -8,9 +8,9 @@
   "hints": [
     "The message shows up too early. What is the code supposed to wait for before it writes it?",
     "Log a line before the loop, inside it after the upload, and after it. In what order do they appear?",
-    "forEach starts each async function and ignores the promise it gives back. What would let you wait for all of them?"
+    "`forEach` starts each async function and ignores the promise it gives back. What would let you wait for all of them?"
   ],
-  "explanation": "forEach doesn't wait for async functions. It started the uploads, threw their promises away and carried on to the message. Errors went missing for the same reason. map keeps the promises, and awaiting Promise.all waits for every one of them.",
+  "explanation": "`forEach` doesn't wait for async functions. It started the uploads, threw their promises away and carried on to the message. Errors went missing for the same reason. `map` keeps the promises, and awaiting `Promise.all` waits for every one of them.",
   "fix": {
     "file": "src/backup.js",
     "find": "    files.forEach(async (file) => {\n      await cloud.upload(file);\n      uploaded.push(file.name);\n    });",

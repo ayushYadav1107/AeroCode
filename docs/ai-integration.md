@@ -74,18 +74,18 @@ flowchart TD
     In(["Model response"]) --> HasFence{"already fenced?"}
 
     HasFence -- yes --> Labelled{"opening fence<br/>has a language?"}
-    Labelled -- yes --> Keep["✅ leave untouched"]
-    Labelled -- no --> AddLang["🏷️ add the active<br/>file's language"]
+    Labelled -- yes --> Keep["leave untouched"]
+    Labelled -- no --> AddLang["add the active<br/>file's language"]
 
     HasFence -- no --> Ratio{"≥60% of non-blank<br/>lines look like code?"}
-    Ratio -- yes --> Wrap["📦 wrap whole reply<br/>in a fenced block"]
-    Ratio -- no --> Prose["✅ leave as prose"]
+    Ratio -- yes --> Wrap["wrap whole reply<br/>in a fenced block"]
+    Ratio -- no --> Prose["leave as prose"]
 
     Keep & AddLang & Wrap & Prose --> Out(["Rendered with<br/>Copy and Insert"])
 
-    classDef ok fill:#052e16,stroke:#22c55e,color:#dcfce7
-    classDef fix fill:#422006,stroke:#f59e0b,color:#fef3c7
-    classDef q fill:#1e1b4b,stroke:#6366f1,color:#e0e7ff
+    classDef ok fill:#15803d,stroke:#15803d,color:#ffffff
+    classDef fix fill:#eab308,stroke:#eab308,color:#000000
+    classDef q fill:#27272a,stroke:#71717a,color:#ffffff
     class Keep,Prose ok
     class AddLang,Wrap fix
     class HasFence,Labelled,Ratio q

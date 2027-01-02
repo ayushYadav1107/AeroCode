@@ -306,7 +306,7 @@ export function Workspace({ challenge, saved, author, timeToBeat, nextSlug }: Wo
         active={bottom}
         onChange={showBottom}
       >
-        {result && <TestBar tests={result.tests} className="ml-auto pr-3" />}
+        {result && <TestBar tests={result.tests} className="ml-auto min-w-0 pr-3" />}
       </PanelTabs>
       <div className={cn("min-h-0 flex-1 overflow-y-auto", bottom !== "tests" && "hidden")} aria-live="polite">
         <TestResults
@@ -480,7 +480,7 @@ function PanelTabs<T extends string>({
           aria-pressed={id === active}
           onClick={() => onChange(id)}
           className={cn(
-            "border-b-2 border-transparent px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground",
+            "shrink-0 border-b-2 border-transparent px-3 py-2 text-sm sm:px-4 font-medium text-muted-foreground hover:text-foreground",
             id === active && "border-brand text-foreground",
           )}
         >

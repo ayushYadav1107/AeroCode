@@ -7,10 +7,10 @@
   "report": "People with an emoji in their display name sometimes get a box with a question mark at the end of it. It's always right where the name is cut off.\n\nAdding or removing one letter makes it go away. Long names without emoji have always been fine, and so are names with letters like é and ü.",
   "hints": [
     "It depends on exactly where the name is cut. What could be in the middle of something at that point?",
-    "Try \"👋\".length in the terminal. Is the answer what you expected?",
-    "slice counts in units, and most emoji take two of them. [...text] splits text into whole characters."
+    "Try `\"👋\".length` in the terminal. Is the answer what you expected?",
+    "`slice` counts in units, and most emoji take two of them. `[...text]` splits text into whole characters."
   ],
-  "explanation": "JavaScript stores most emoji as two units, and both length and slice count units. A cut between the two leaves half an emoji, which shows up as a broken symbol. Spreading the text into an array counts whole characters.",
+  "explanation": "JavaScript stores most emoji as two units, and both `length` and `slice` count units. A cut between the two leaves half an emoji, which shows up as a broken symbol. Spreading the text into an array counts whole characters.",
   "fix": {
     "file": "src/text.js",
     "find": "  if (text.length <= max) return text;\n  return `${text.slice(0, max - 1).trimEnd()}…`;",

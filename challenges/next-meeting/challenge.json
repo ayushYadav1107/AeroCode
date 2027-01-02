@@ -7,10 +7,10 @@
   "report": "I booked the big room from 10 to 11. My colleague wants it from 11 to 12 and gets \"already taken\". Nobody is in there at 11.\n\nFrom 11:01 it works, so now everybody books odd times. Meetings that really do overlap are refused, which is right.",
   "hints": [
     "10 to 11 and 11 to 12 share one moment. Does sharing that moment mean they overlap?",
-    "Put the two meetings into overlaps() and work out each comparison.",
+    "Put the two meetings into `overlaps()` and work out each comparison.",
     "A meeting that ends at 11 is over at 11. Should the comparison include equal times?"
   ],
-  "explanation": "The check used <=, so two meetings that only touch counted as overlapping. An end time is the first moment the room is free again, so the comparisons have to leave out equal times.",
+  "explanation": "The check used `<=`, so two meetings that only touch counted as overlapping. An end time is the first moment the room is free again, so the comparisons have to leave out equal times.",
   "fix": {
     "file": "src/times.js",
     "find": "return a.start <= b.end && b.start <= a.end;",

@@ -89,7 +89,7 @@ export function CodeEditor({ path, value, readOnly, onChange, onLine, pinned, no
       theme={resolvedTheme === "light" ? "modern-light" : "modern-dark"}
       options={{
         ...(defaultEditorOptions as object),
-        fontSize: 13,
+        fontSize: 14,
         fontLigatures: false,
         minimap: { enabled: false },
         rulers: [],

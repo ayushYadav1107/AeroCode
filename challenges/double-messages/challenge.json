@@ -7,10 +7,10 @@
   "report": "When I leave a chat room and go back in, I get a ping twice for every new message. After the third time it's three pings. Reloading the page makes it normal again.\n\nAfter a long day of switching between rooms the whole page gets slow.",
   "hints": [
     "The number of pings matches the number of visits. What does each visit add that leaving should take away?",
-    "Log how many listeners the connection has after each enter and leave.",
-    "off only removes a listener if it's the same function that was added. Is it, here?"
+    "Log how many listeners the connection has after each `enter` and `leave`.",
+    "`off` only removes a listener if it's the same function that was added. Is it, here?"
   ],
-  "explanation": "listenTo makes a new function every time it's called, so the one passed to off was never the one that had been added. Nothing was removed and each visit left another listener behind. Keeping the function in a variable lets on and off use the same one.",
+  "explanation": "`listenTo` makes a new function every time it's called, so the one passed to `off` was never the one that had been added. Nothing was removed and each visit left another listener behind. Keeping the function in a variable lets `on` and `off` use the same one.",
   "fix": {
     "file": "src/room.js",
     "find": "  connection.on(\"message\", listenTo(room, onPing));\n\n  return function leave() {\n    connection.off(\"message\", listenTo(room, onPing));\n  };",
