@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ChallengeWorkspace } from "@/features/challenges/components/challenge-workspace";
-import { CHALLENGE_SLUGS, getChallenge } from "@/features/challenges/libs/load";
+import { requirePageUser } from "@/features/auth/require-user";
+import { Workspace } from "@/features/challenges/components/workspace";
+import { CHALLENGE_SLUGS } from "@/features/challenges/libs/load";
+import { findChallenge, getAttempt, getSolved, toState } from "@/features/challenges/libs/store";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -9,30 +11,35 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const challenge = await getChallenge((await params).slug);
-  if (!challenge) return {};
-
-  return {
-    title: `${challenge.title} - AeroCode`,
-    description: `${challenge.summary} Can you find the bug?`,
-  };
+  const found = await findChallenge((await params).slug);
+  return found ? { title: found.challenge.title } : {};
 }
 
 export default async function ChallengePage({ params, searchParams }: Props) {
-  const { slug } = await params;
-  const challenge = await getChallenge(slug);
-  if (!challenge) notFound();
+  const [{ slug }, { beat }, user] = await Promise.all([params, searchParams, requirePageUser()]);
+  const [found, attempt, solved] = await Promise.all([
+    findChallenge(slug),
+    getAttempt(user.id, slug),
+    getSolved(user.id),
+  ]);
+  if (!found) notFound();
+
+  const done = new Set(solved.map((item) => item.slug));
+  const after = CHALLENGE_SLUGS.indexOf(slug) + 1;
+  const isCurated = after > 0;
+  const next = [...CHALLENGE_SLUGS.slice(after), ...CHALLENGE_SLUGS.slice(0, after - 1)].find((other) => !done.has(other));
 
   // Set by the "Copy result" link. Anyone can edit it, so it is only a target to beat.
-  const beat = Number((await searchParams).beat);
-  const next = CHALLENGE_SLUGS[CHALLENGE_SLUGS.indexOf(slug) + 1];
+  const time = Number(beat);
 
   return (
-    <ChallengeWorkspace
+    <Workspace
       key={slug}
-      challenge={challenge}
-      nextSlug={next}
-      timeToBeat={Number.isInteger(beat) && beat > 0 && beat < 86_400 ? beat : undefined}
+      challenge={found.challenge}
+      saved={toState(attempt, found.answer)}
+      author={found.author?.id === user.id ? undefined : (found.author && (found.author.name ?? "someone"))}
+      nextSlug={isCurated ? next : undefined}
+      timeToBeat={Number.isInteger(time) && time > 0 && time < 86_400 ? time : undefined}
     />
   );
 }

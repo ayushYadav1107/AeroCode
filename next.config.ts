@@ -4,12 +4,9 @@ import { WEBCONTAINER_COEP } from "./features/webContainers/coep";
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '*',
-        port: '',
-        pathname: '/**',
-      },
+      // Profile pictures. A wildcard here would let anyone use our server to fetch any image.
+      { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
+      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
     ],
   },
   async headers(){
@@ -25,7 +22,11 @@ const nextConfig: NextConfig = {
           {
             key: 'Cross-Origin-Embedder-Policy',
             value: WEBCONTAINER_COEP,
-          }
+          },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ]
       }
     ]
@@ -42,8 +43,8 @@ const nextConfig: NextConfig = {
   // ship the functions without the files.
   outputFileTracingIncludes: {
     "/api/template/[id]": ["./Aerocode-starters/**/*"],
-    "/challenges": ["./challenges/**/*"],
-    "/challenges/[slug]": ["./challenges/**/*"],
+    // Server actions run in the function of whatever page they are called from.
+    "/*": ["./challenges/**/*", "./practice/**/*"],
   },
 };
 

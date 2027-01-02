@@ -1,51 +1,26 @@
 // A challenge is only fair if its bug is real and its fix works. This runs each one
 // with the same command the browser uses, once broken and once fixed.
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import test from "node:test";
-import { CHALLENGE_SLUGS, getChallenge, readChallenge } from "./libs/load";
-import { allPassed, parseResults, projectFiles, RESULTS_FILE, testArgs } from "./libs/test-project";
-import type { Challenge } from "./types";
+import { CHALLENGE_SLUGS, PRACTICE, readChallenge } from "./libs/load";
+import { runInNode } from "./libs/run-in-node";
+import { SKILLS } from "./skills";
 
-async function run(challenge: Challenge, edits: Record<string, string> = {}) {
-  const dir = await mkdtemp(path.join(tmpdir(), "aerocode-challenge-"));
-  try {
-    for (const [file, content] of Object.entries(projectFiles(challenge, edits))) {
-      await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
-      await writeFile(path.join(dir, file), content);
-    }
-
-    // Node marks its own test children with this variable and changes their output.
-    const env = { ...process.env, NODE_TEST_CONTEXT: undefined };
-    const exitCode = await new Promise<number>((resolve) => {
-      execFile(process.execPath, testArgs(challenge), { cwd: dir, env, timeout: 20_000 }, (error) =>
-        resolve(error ? Number(error.code) || 1 : 0),
-      );
-    });
-
-    // The file is missing when the code stops Node before any test runs.
-    const report = await readFile(path.join(dir, RESULTS_FILE), "utf8").catch(() => "");
-    const tests = parseResults(report);
-    return { tests, passed: allPassed(tests, exitCode) };
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}
+const load = async (slug: string) => (await readChallenge(slug))!;
 
 test("challenges", { concurrency: true }, async (t) => {
   await Promise.all(
     CHALLENGE_SLUGS.map((slug) =>
       t.test(slug, async () => {
-        const { fix, challenge } = await readChallenge(slug);
-        const source = challenge.files[fix.file];
-        assert.equal(source.split(fix.find).length, 2, "the fix must match exactly one place");
+        const { challenge, answer } = await load(slug);
+        const source = challenge.files[answer.file];
+        assert.notEqual(answer.fixed, source, "the fix must change something");
+        assert.ok(challenge.skill in SKILLS, "the skill must be on the list");
+        assert.equal(challenge.hintCount, 3);
 
         const [broken, fixed] = await Promise.all([
-          run(challenge),
-          run(challenge, { [fix.file]: source.replace(fix.find, () => fix.replace) }),
+          runInNode(challenge),
+          runInNode(challenge, { [answer.file]: answer.fixed }),
         ]);
 
         assert.equal(broken.passed, false);
@@ -54,24 +29,54 @@ test("challenges", { concurrency: true }, async (t) => {
         assert.deepEqual(fixed.tests.filter((result) => !result.ok), []);
         assert.equal(fixed.passed, true);
         assert.equal(fixed.tests.length, broken.tests.length);
+
+        // Stepping through the failing test must show the same failure.
+        const failing = broken.tests.find((result) => !result.ok)!;
+        const { tests, replay } = await runInNode(challenge, {}, undefined, failing.name);
+        assert.deepEqual(tests, [failing]);
+        assert.ok(replay!.steps.length > 5);
       }),
     ),
   );
 });
 
+// Whether the tests catch each one is checked by `npm run practice:build -- --check`.
+test("every practice bug loads, with its line inside the file", async () => {
+  for (const [name, ids] of Object.entries(PRACTICE)) {
+    assert.ok(ids.length > 0, `${name} has no bugs`);
+    for (const id of ids) {
+      const { challenge, answer } = await load(`practice-${name}-${id}`);
+      const broken = challenge.files[answer.file];
+      const [first, last] = answer.lines;
+      assert.notEqual(broken, answer.fixed);
+      assert.ok(first >= 1 && last >= first && last <= broken.split("\n").length);
+    }
+  }
+});
+
 test("editing the test file does not solve a challenge", async () => {
-  const challenge = (await getChallenge(CHALLENGE_SLUGS[0]))!;
-  const { passed } = await run(challenge, { [challenge.testFile]: "" });
+  const { challenge } = await load(CHALLENGE_SLUGS[0]);
+  const { passed } = await runInNode(challenge, { [challenge.testFile]: "" });
   assert.equal(passed, false);
 });
 
 test("code that exits before the tests run does not solve a challenge", async () => {
-  const challenge = (await getChallenge(CHALLENGE_SLUGS[0]))!;
-  const { passed } = await run(challenge, { "src/money.js": "process.exit(0);" });
+  const { challenge } = await load(CHALLENGE_SLUGS[0]);
+  const { passed } = await runInNode(challenge, { "src/money.js": "process.exit(0);" });
   assert.equal(passed, false);
 });
 
-test("only known challenges load, and the fix is not included", async () => {
-  assert.equal(await getChallenge("../package.json"), null);
-  assert.equal("fix" in (await getChallenge(CHALLENGE_SLUGS[0]))!, false);
+test("unknown names don't load", async () => {
+  for (const slug of ["../package.json", "practice-nope-1", "practice-lru-cache-9999", "practice-constructor-0"]) {
+    assert.equal(await readChallenge(slug), null);
+  }
+});
+
+test("what the browser gets doesn't include the answer", async () => {
+  for (const slug of [CHALLENGE_SLUGS[0], "practice-lru-cache-0"]) {
+    const { challenge, answer } = await load(slug);
+    const sent = JSON.stringify(challenge);
+    for (const secret of ["fix", "hints", "explanation"]) assert.equal(secret in challenge, false);
+    for (const hint of answer.hints) assert.equal(sent.includes(hint), false);
+  }
 });
