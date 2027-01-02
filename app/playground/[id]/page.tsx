@@ -22,28 +22,18 @@ import TemplateFileTree, {
   NewFolderDialog,
 } from "@/features/playground/components/template-file-tree";
 import PlaygroundWelcome from "@/features/playground/components/playground-welcome";
-import { TemplateFile, TemplateFolder } from "@/features/playground/types";
 import { toast } from "sonner";
 import {
-  FolderOpen,
   AlertCircle,
   Save,
   X,
   Settings,
-  Bot,
   FileText,
   Home,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 import {
   DropdownMenu,
@@ -60,10 +50,8 @@ import {
 } from "@/components/ui/resizable";
 import PlaygroundEditor from "@/features/playground/components/playground-editor";
 import { useWebContainer } from "@/features/webContainers/hooks/useWebContainer";
-import LoadingStep from "@/components/ui/loader";
 import { fileName } from "@/features/playground/libs";
-import ToggleAI from "@/features/playground/components/toggle-ai";
-import { useAISuggestions } from "@/features/ai/hooks/useAISuggestion";
+import { AIMenu } from "@/features/playground/components/ai-menu";
 
 // xterm reads `self` at import time, which crashes the server render of this page
 const WebContainerPreview = dynamic(
@@ -74,15 +62,8 @@ const WebContainerPreview = dynamic(
 const Page = () => {
   const [isPreviewVisible, setIsPreviewVisible] = useState(true);
   const { id } = useParams<{ id: string }>();
-  const {
-    playgroundData,
-    templateData: loadedTemplateData,
-    isLoading,
-    error,
-    saveTemplateData,
-  } = usePlayground(id);
-
-  const aiSuggestion = useAISuggestions();
+  const { playground, error, saveTemplateData } = usePlayground(id);
+  const [suggests, setSuggests] = useState(true);
   const {
     activeFileId,
     closeAllFiles,
@@ -128,8 +109,8 @@ const Page = () => {
   }, []);
 
   useEffect(() => {
-    if (loadedTemplateData) setTemplateData(loadedTemplateData);
-  }, [loadedTemplateData, setTemplateData]);
+    if (playground) setTemplateData(playground.tree);
+  }, [playground, setTemplateData]);
 
   const { setOpen: setSidebarOpen } = useSidebar();
   const [isNewFileDialogOpen, setIsNewFileDialogOpen] = useState(false);
@@ -204,41 +185,25 @@ const Page = () => {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
-        <h2 className="text-xl font-semibold text-red-600 mb-2">
-          Something went wrong
-        </h2>
-        <p className="text-gray-600 mb-4">{error}</p>
-        <Button onClick={() => window.location.reload()} variant="destructive">
-          Try again
-        </Button>
+      <div className="flex min-h-dvh w-full flex-col items-center justify-center gap-4 p-6 text-center">
+        <AlertCircle className="size-10 text-destructive" />
+        <p className="max-w-md">{error}</p>
+        <div className="flex gap-2">
+          <Button onClick={() => window.location.reload()}>Try again</Button>
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/playgrounds">All playgrounds</Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
-  if (isLoading) {
+  if (!playground || !templateData) {
     return (
-      <div className="flex flex-col items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <div className="w-full max-w-md p-6 rounded-lg shadow-sm border">
-          <h2 className="text-xl font-semibold mb-6 text-center">
-            Loading Playground
-          </h2>
-          <div className="mb-8">
-            <LoadingStep
-              currentStep={1}
-              step={1}
-              label="Loading playground data"
-            />
-            <LoadingStep
-              currentStep={2}
-              step={2}
-              label="Setting up environment"
-            />
-            <LoadingStep currentStep={3} step={3} label="Ready to code" />
-          </div>
-        </div>
-      </div>
+      <p role="status" className="flex min-h-dvh w-full items-center justify-center gap-2 text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" />
+        Opening your playground...
+      </p>
     );
   }
 
@@ -246,7 +211,7 @@ const Page = () => {
     <TooltipProvider>
       <>
         <TemplateFileTree
-          data={templateData!}
+          data={templateData}
           onFileSelect={openFile}
           selectedPath={activeFileId}
           title="File Explorer"
@@ -275,8 +240,8 @@ const Page = () => {
               <TooltipTrigger asChild>
                 <Button size="sm" variant="ghost" asChild>
                   <Link
-                    href="/dashboard"
-                    aria-label="Back to dashboard"
+                    href="/dashboard/playgrounds"
+                    aria-label="All playgrounds"
                     onClick={(e) => {
                       if (!confirmDiscard(openFiles)) e.preventDefault();
                     }}
@@ -285,14 +250,14 @@ const Page = () => {
                   </Link>
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Back to Dashboard</TooltipContent>
+              <TooltipContent>All playgrounds</TooltipContent>
             </Tooltip>
             <Separator orientation="vertical" className="mr-2 h-4" />
 
             <div className="flex flex-1 items-center gap-2">
               <div className="flex flex-col flex-1">
                 <h1 className="text-sm font-medium">
-                  {playgroundData?.title || "Code Playground"}
+                  {playground.title}
                 </h1>
 
                 <p className="text-xs text-muted-foreground">
@@ -330,15 +295,13 @@ const Page = () => {
                   <TooltipContent>Save All (Ctrl+Shift+S)</TooltipContent>
                 </Tooltip>
 
-                {/* Todo  AI thinking*/}
-                <ToggleAI
-                  isEnabled={aiSuggestion.isEnabled}
-                  onToggle={aiSuggestion.toggleEnabled}
-                  suggestionLoading={aiSuggestion.isLoading}
+                <AIMenu
                   playgroundId={id}
+                  suggests={suggests}
+                  onSuggestsChange={setSuggests}
                   activeFile={
                     activeFile && {
-                      name: fileName(activeFile),
+                      name: activeFile.id,
                       content: activeFile.content,
                       language: activeFile.fileExtension,
                     }
@@ -449,26 +412,13 @@ const Page = () => {
                       minSize={20}
                       className="h-full min-w-0 overflow-hidden"
                     >
-                      <PlaygroundEditor
-                        activeFile={activeFile}
-                        content={activeFile?.content || ""}
-                        onContentChange={(value) =>
-                          activeFileId && updateFileContent(activeFileId, value)
-                        }
-                        suggestion={aiSuggestion.suggestion}
-                        suggestionLoading={aiSuggestion.isLoading}
-                        suggestionPosition={aiSuggestion.position}
-                        // the editor already inserted the text; only clear state here
-                        onAcceptSuggestion={(editor) =>
-                          aiSuggestion.clearSuggestion(editor)
-                        }
-                        onRejectSuggestion={(editor) =>
-                          aiSuggestion.rejectSuggestion(editor)
-                        }
-                        onTriggerSuggestion={(type, editor) =>
-                          aiSuggestion.fetchSuggestion(type, editor)
-                        }
-                      />
+                      {activeFile && (
+                        <PlaygroundEditor
+                          file={activeFile}
+                          suggests={suggests}
+                          onChange={(value) => updateFileContent(activeFile.id, value)}
+                        />
+                      )}
                     </ResizablePanel>
 
                     {isPreviewVisible && (
@@ -480,7 +430,7 @@ const Page = () => {
                           className="h-full min-w-0 overflow-hidden"
                         >
                           <WebContainerPreview
-                            templateData={templateData!}
+                            templateData={templateData}
                             playgroundId={id}
                             instance={instance}
                             writeFileSync={writeFileSync}
@@ -497,7 +447,7 @@ const Page = () => {
               </div>
             ) : (
               <PlaygroundWelcome
-                title={playgroundData?.title}
+                title={playground.title}
                 templateData={templateData}
                 onFileSelect={openFile}
                 onNewFile={() => setIsNewFileDialogOpen(true)}

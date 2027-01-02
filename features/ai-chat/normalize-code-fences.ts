@@ -1,5 +1,5 @@
 // Local models emit code with no ``` fence, or a fence with no language, which
-// react-markdown renders as prose so EnhancedCodeBlock never mounts.
+// react-markdown renders as prose, without the copy and insert buttons.
 
 const CODE_HINT =
   /^\s*(\/\/|#|\/\*|import |from |export |def |class |function |const |let |var |return |public |private |if |for |while |try |catch |print\(|console\.)|[{};]\s*$|=>/;

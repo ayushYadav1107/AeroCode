@@ -1,7 +1,7 @@
-// run: node --test app/api/chat/normalize-code-fences.test.ts
+// run: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeCodeFences } from "./normalize-code-fences.ts";
+import { normalizeCodeFences } from "./normalize-code-fences";
 
 test("wraps bare code that arrived with no fence", () => {
   const raw = `function toLowerCase(str) { return str.toLowerCase(); }

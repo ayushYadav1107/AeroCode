@@ -25,6 +25,7 @@ Object.assign(globalThis, {
     "@/features/auth/actions": "export const currentUser = globalThis.__currentUser",
     "@/lib/db": "export const db = globalThis.__db",
     "next/cache": "export const revalidatePath = () => {}",
+    "next/navigation": "export const redirect = () => {}",
   },
   __currentUser: async () => world.user,
   __db: {

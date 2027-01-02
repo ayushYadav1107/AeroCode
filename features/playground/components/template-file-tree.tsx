@@ -1,22 +1,7 @@
 "use client";
 import * as React from "react";
-import {
-  ChevronRight,
-  File,
-  Folder,
-  Plus,
-  FilePlus,
-  FolderPlus,
-  MoreHorizontal,
-  Trash2,
-  Edit3,
-} from "lucide-react";
+import { Plus, FilePlus, FolderPlus } from "lucide-react";
 
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import {
   Sidebar,
   SidebarContent,
@@ -25,8 +10,6 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuSub,
   SidebarRail,
 } from "@/components/ui/sidebar";
 import {
@@ -361,22 +344,29 @@ interface RenameFileDialogProps {
   currentExtension: string;
 }
 
-export function RenameFileDialog({
-  isOpen,
+export function RenameFileDialog({ isOpen, onClose, ...form }: RenameFileDialogProps) {
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename File</DialogTitle>
+          <DialogDescription>Enter a new name for the file.</DialogDescription>
+        </DialogHeader>
+        {/* Only mounted while open, so it always starts with the current name. */}
+        <RenameFileForm onClose={onClose} {...form} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RenameFileForm({
   onClose,
   onRename,
   currentFilename,
   currentExtension,
-}: RenameFileDialogProps) {
+}: Omit<RenameFileDialogProps, "isOpen">) {
   const [filename, setFilename] = React.useState(currentFilename);
   const [extension, setExtension] = React.useState(currentExtension);
-
-  React.useEffect(() => {
-    if (isOpen) {
-      setFilename(currentFilename);
-      setExtension(currentExtension);
-    }
-  }, [isOpen, currentFilename, currentExtension]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -386,49 +376,41 @@ export function RenameFileDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Rename File</DialogTitle>
-          <DialogDescription>Enter a new name for the file.</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-3 items-center gap-4">
-              <Label htmlFor="rename-filename" className="text-right">
-                Filename
-              </Label>
-              <Input
-                id="rename-filename"
-                value={filename}
-                onChange={(e) => setFilename(e.target.value)}
-                className="col-span-2"
-                autoFocus
-              />
-            </div>
-            <div className="grid grid-cols-3 items-center gap-4">
-              <Label htmlFor="rename-extension" className="text-right">
-                Extension
-              </Label>
-              <Input
-                id="rename-extension"
-                value={extension}
-                onChange={(e) => setExtension(e.target.value)}
-                className="col-span-2"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!filename.trim()}>
-              Rename
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <form onSubmit={handleSubmit}>
+      <div className="grid gap-4 py-4">
+        <div className="grid grid-cols-3 items-center gap-4">
+          <Label htmlFor="rename-filename" className="text-right">
+            Filename
+          </Label>
+          <Input
+            id="rename-filename"
+            value={filename}
+            onChange={(e) => setFilename(e.target.value)}
+            className="col-span-2"
+            autoFocus
+          />
+        </div>
+        <div className="grid grid-cols-3 items-center gap-4">
+          <Label htmlFor="rename-extension" className="text-right">
+            Extension
+          </Label>
+          <Input
+            id="rename-extension"
+            value={extension}
+            onChange={(e) => setExtension(e.target.value)}
+            className="col-span-2"
+          />
+        </div>
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={!filename.trim()}>
+          Rename
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }
 
@@ -439,19 +421,22 @@ interface RenameFolderDialogProps {
   currentFolderName: string;
 }
 
-export function RenameFolderDialog({
-  isOpen,
-  onClose,
-  onRename,
-  currentFolderName,
-}: RenameFolderDialogProps) {
-  const [folderName, setFolderName] = React.useState(currentFolderName);
+export function RenameFolderDialog({ isOpen, onClose, ...form }: RenameFolderDialogProps) {
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename Folder</DialogTitle>
+          <DialogDescription>Enter a new name for the folder.</DialogDescription>
+        </DialogHeader>
+        <RenameFolderForm onClose={onClose} {...form} />
+      </DialogContent>
+    </Dialog>
+  );
+}
 
-  React.useEffect(() => {
-    if (isOpen) {
-      setFolderName(currentFolderName);
-    }
-  }, [isOpen, currentFolderName]);
+function RenameFolderForm({ onClose, onRename, currentFolderName }: Omit<RenameFolderDialogProps, "isOpen">) {
+  const [folderName, setFolderName] = React.useState(currentFolderName);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -461,40 +446,28 @@ export function RenameFolderDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Rename Folder</DialogTitle>
-          <DialogDescription>
-            Enter a new name for the folder.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-3 items-center gap-4">
-              <Label htmlFor="rename-foldername" className="text-right">
-                Folder Name
-              </Label>
-              <Input
-                id="rename-foldername"
-                value={folderName}
-                onChange={(e) => setFolderName(e.target.value)}
-                className="col-span-2"
-                autoFocus
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!folderName.trim()}>
-              Rename
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <form onSubmit={handleSubmit}>
+      <div className="grid grid-cols-3 items-center gap-4 py-4">
+        <Label htmlFor="rename-foldername" className="text-right">
+          Folder Name
+        </Label>
+        <Input
+          id="rename-foldername"
+          value={folderName}
+          onChange={(e) => setFolderName(e.target.value)}
+          className="col-span-2"
+          autoFocus
+        />
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={!folderName.trim()}>
+          Rename
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }
 

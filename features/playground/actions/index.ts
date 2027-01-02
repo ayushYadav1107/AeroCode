@@ -1,16 +1,8 @@
 "use server"
-import { currentUser } from "@/features/auth/actions";
+import { requireUserId } from "@/features/auth/require-user";
 import { db } from "@/lib/db"
 import type { TemplateFolder } from "../types";
 import { revalidatePath } from "next/cache";
-
-// Server actions are public POST endpoints: anyone who knows a playground id can
-// call them with it. Every query below must therefore filter by this id.
-const requireUserId = async () => {
-    const user = await currentUser();
-    if (!user?.id) throw new Error("You must be signed in");
-    return user.id;
-};
 
 // Toggle marked status for a problem
 export const toggleStarMarked = async (playgroundId: string, isChecked: boolean) => {
@@ -110,7 +102,6 @@ export const getAllPlaygroundForUser = async () => {
                 updatedAt: "desc"
             },
             include: {
-                user: true,
                 Starmark: {
                     where: {
                         userId
